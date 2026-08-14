@@ -81,7 +81,7 @@ async def predict_image(file: UploadFile = File(...)):
         
     # Run YOLO inference
     try:
-        prediction, confidence, processing_time_ms = predictor.predict(temp_file_path)
+        prediction, confidence, processing_time_ms, bbox, segmentation = predictor.predict(temp_file_path)
     except Exception as e:
         # Clean up temp file on failure
         if os.path.exists(temp_file_path):
@@ -103,5 +103,7 @@ async def predict_image(file: UploadFile = File(...)):
         "prediction": prediction,
         "confidence": confidence,
         "processing_time_ms": processing_time_ms,
+        "bounding_box": bbox,
+        "segmentation": segmentation,
         "message": "Prediction completed successfully"
     }
