@@ -21,7 +21,24 @@ class PredictionRepositoryImpl @Inject constructor(
                     disease = response.prediction,
                     confidence = response.confidence,
                     processingTimeMs = response.processingTimeMs,
-                    message = response.message
+                    message = response.message,
+                    boundingBox = response.boundingBox?.let { bbox ->
+                        com.smartpoultry.app.domain.model.BoundingBox(
+                            x1 = bbox.x1,
+                            y1 = bbox.y1,
+                            x2 = bbox.x2,
+                            y2 = bbox.y2
+                        )
+                    },
+                    segmentation = response.segmentation?.let { seg ->
+                        com.smartpoultry.app.domain.model.SegmentationData(
+                            width = seg.width,
+                            height = seg.height,
+                            polygon = seg.polygon.map { pt ->
+                                com.smartpoultry.app.domain.model.Point2D(x = pt.x, y = pt.y)
+                            }
+                        )
+                    }
                 )
             )
         } catch (e: Exception) {

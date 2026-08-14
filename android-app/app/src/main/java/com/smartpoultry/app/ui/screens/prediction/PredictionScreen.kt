@@ -81,6 +81,12 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onGloballyPositioned
 import coil.compose.AsyncImage
 import com.smartpoultry.app.ui.components.FloatingBottomNavigation
 import com.smartpoultry.app.ui.components.MicroscopeIllustration
@@ -219,12 +225,92 @@ fun PredictionScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         if (selectedImageUri != null) {
-                            AsyncImage(
-                                model = selectedImageUri,
-                                contentDescription = "Fecal Sample Preview",
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
+                            var imgWidth by remember { mutableStateOf(0f) }
+                            var imgHeight by remember { mutableStateOf(0f) }
+                            var containerWidth by remember { mutableStateOf(0f) }
+                            var containerHeight by remember { mutableStateOf(0f) }
+                            
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .onGloballyPositioned { coordinates ->
+                                        containerWidth = coordinates.size.width.toFloat()
+                                        containerHeight = coordinates.size.height.toFloat()
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                AsyncImage(
+                                    model = selectedImageUri,
+                                    contentDescription = "Fecal Sample Preview",
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Fit,
+                                    onSuccess = { state ->
+                                        imgWidth = state.painter.intrinsicSize.width
+                                        imgHeight = state.painter.intrinsicSize.height
+                                    }
+                                )
+                                
+                                if (uiState is PredictionUiState.Success) {
+                                    val predData = (uiState as PredictionUiState.Success).prediction
+                                    val seg = predData.segmentation
+                                    val bbox = predData.boundingBox
+                                    
+                                    val w = if (seg != null && seg.width > 0) seg.width.toFloat() else imgWidth
+                                    val h = if (seg != null && seg.height > 0) seg.height.toFloat() else imgHeight
+                                    
+                                    if (w > 0f && h > 0f && containerWidth > 0f && containerHeight > 0f) {
+                                        val scale = minOf(containerWidth / w, containerHeight / h)
+                                        val dispWidth = w * scale
+                                        val dispHeight = h * scale
+                                        val offsetX = (containerWidth - dispWidth) / 2f
+                                        val offsetY = (containerHeight - dispHeight) / 2f
+                                        
+                                        Canvas(modifier = Modifier.fillMaxSize()) {
+                                            if (seg != null && seg.polygon.isNotEmpty()) {
+                                                val points = seg.polygon.map { pt ->
+                                                    Offset(
+                                                        x = pt.x.toFloat() * scale + offsetX,
+                                                        y = pt.y.toFloat() * scale + offsetY
+                                                    )
+                                                }
+                                                
+                                                val path = Path().apply {
+                                                    moveTo(points[0].x, points[0].y)
+                                                    for (i in 1 until points.size) {
+                                                        lineTo(points[i].x, points[i].y)
+                                                    }
+                                                    close()
+                                                }
+                                                
+                                                // Translucent orange overlay
+                                                drawPath(
+                                                    path = path,
+                                                    color = Color(0xFFFF6400).copy(alpha = 0.35f)
+                                                )
+                                                
+                                                // Solid orange contour outline
+                                                drawPath(
+                                                    path = path,
+                                                    color = Color(0xFFFF6400),
+                                                    style = Stroke(width = 3.dp.toPx())
+                                                )
+                                            }
+                                            
+                                            if (bbox != null) {
+                                                drawRect(
+                                                    color = Color.Cyan,
+                                                    topLeft = Offset(bbox.x1.toFloat() * scale + offsetX, bbox.y1.toFloat() * scale + offsetY),
+                                                    size = Size(
+                                                        (bbox.x2 - bbox.x1).toFloat() * scale,
+                                                        (bbox.y2 - bbox.y1).toFloat() * scale
+                                                    ),
+                                                    style = Stroke(width = 2.dp.toPx())
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         } else {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -350,7 +436,7 @@ fun PredictionScreen(
                     ) {
                         if (uiState is PredictionUiState.Success) {
                             val prediction = (uiState as PredictionUiState.Success).prediction
-                            PremiumResultCard(prediction = prediction)
+                            PremiumResultCard(prediction = prediction, selectedImageUri = selectedImageUri)
                         }
                     }
                 }
@@ -374,7 +460,8 @@ fun PredictionScreen(
 
 @Composable
 fun PremiumResultCard(
-    prediction: com.smartpoultry.app.domain.model.Prediction
+    prediction: com.smartpoultry.app.domain.model.Prediction,
+    selectedImageUri: Uri?
 ) {
     val isHealthy = prediction.disease.lowercase().contains("healthy")
     val accentColor = if (isHealthy) Color(0xFF22C55E) else Color(0xFFEF4444)
@@ -514,6 +601,15 @@ fun PremiumResultCard(
                 label = "Prediction Status",
                 value = if (prediction.success) "Success" else "Failed"
             )
+            if (prediction.segmentation != null) {
+                Spacer(modifier = Modifier.height(10.dp))
+                ResultFieldRow(
+                    icon = Icons.Default.Info,
+                    iconColor = Color(0xFFFF6400),
+                    label = "AI Segmentation",
+                    value = "Fecal region overlay active"
+                )
+            }
 
             Spacer(modifier = Modifier.height(18.dp))
 
@@ -545,6 +641,29 @@ fun PremiumResultCard(
                     lineHeight = 16.sp
                 )
             }
+            
+            Spacer(modifier = Modifier.height(20.dp))
+            
+            val context = LocalContext.current
+            val coroutineScope = rememberCoroutineScope()
+            
+            PrimaryButton(
+                text = "Share Diagnosis",
+                onClick = {
+                    if (selectedImageUri != null) {
+                        coroutineScope.launch {
+                            val bitmap = generateDiagnosticReport(context, selectedImageUri, prediction)
+                            if (bitmap != null) {
+                                shareReportImage(context, bitmap)
+                            } else {
+                                android.widget.Toast.makeText(context, "Error generating report", android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = prediction.success && selectedImageUri != null
+            )
         }
     }
 }
@@ -665,5 +784,306 @@ fun CameraPreviewLayout(
             // Placeholder to align capture button in center
             Spacer(modifier = Modifier.size(54.dp))
         }
+    }
+}
+
+private fun generateDiagnosticReport(
+    context: android.content.Context,
+    imageUri: android.net.Uri,
+    prediction: com.smartpoultry.app.domain.model.Prediction
+): android.graphics.Bitmap? {
+    return try {
+        val contentResolver = context.contentResolver
+        val inputStream = contentResolver.openInputStream(imageUri) ?: return null
+        val originalBitmap = android.graphics.BitmapFactory.decodeStream(inputStream) ?: return null
+        
+        // Fit original image within a 1000x1000 box preserving aspect ratio
+        val maxBox = 1000f
+        val scaleToFit = minOf(maxBox / originalBitmap.width, maxBox / originalBitmap.height)
+        val targetW = (originalBitmap.width * scaleToFit).toInt()
+        val targetH = (originalBitmap.height * scaleToFit).toInt()
+        
+        val scaledOriginal = android.graphics.Bitmap.createScaledBitmap(originalBitmap, targetW, targetH, true)
+        if (scaledOriginal != originalBitmap) {
+            originalBitmap.recycle()
+        }
+        
+        val reportWidth = 1080
+        val headerH = 150f
+        val imgY = headerH + 20f
+        val infoY = imgY + targetH + 30f
+        val infoH = 430f
+        val recY = infoY + infoH + 20f
+        val recH = 260f
+        val reportHeight = (recY + recH + 40f).toInt()
+        
+        val reportBitmap = android.graphics.Bitmap.createBitmap(reportWidth, reportHeight, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(reportBitmap)
+        
+        // BG Slate-950
+        val bgPaint = android.graphics.Paint().apply {
+            color = android.graphics.Color.parseColor("#0F172A")
+            style = android.graphics.Paint.Style.FILL
+        }
+        canvas.drawRect(0f, 0f, reportWidth.toFloat(), reportHeight.toFloat(), bgPaint)
+        
+        val isHealthy = prediction.disease.lowercase().contains("healthy")
+        val accentColor = if (isHealthy) {
+            android.graphics.Color.parseColor("#22C55E") // Green
+        } else {
+            android.graphics.Color.parseColor("#EF4444") // Red
+        }
+        
+        // Header
+        val headerPaint = android.graphics.Paint().apply {
+            color = android.graphics.Color.WHITE
+            textSize = reportWidth * 0.05f
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+            textAlign = android.graphics.Paint.Align.CENTER
+            isAntiAlias = true
+        }
+        
+        val subHeaderPaint = android.graphics.Paint().apply {
+            color = accentColor
+            textSize = reportWidth * 0.035f
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+            textAlign = android.graphics.Paint.Align.CENTER
+            isAntiAlias = true
+        }
+        
+        canvas.drawText("SMART POULTRY FARMING", reportWidth / 2f, headerH * 0.45f, headerPaint)
+        canvas.drawText("AI DIAGNOSTIC REPORT", reportWidth / 2f, headerH * 0.8f, subHeaderPaint)
+        
+        // Center the scaled image horizontally
+        val imgX = (reportWidth - targetW) / 2f
+        canvas.drawBitmap(scaledOriginal, imgX, imgY, null)
+        
+        // Draw frame border around the image
+        val framePaint = android.graphics.Paint().apply {
+            color = android.graphics.Color.parseColor("#334155") // Slate-700
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = 3f
+            isAntiAlias = true
+        }
+        canvas.drawRect(imgX, imgY, imgX + targetW, imgY + targetH, framePaint)
+        
+        // Overlay mask/box
+        val overlayScale = scaleToFit
+        prediction.segmentation?.let { seg ->
+            if (seg.polygon.isNotEmpty()) {
+                val polyPaint = android.graphics.Paint().apply {
+                    color = android.graphics.Color.argb(90, 255, 100, 0)
+                    style = android.graphics.Paint.Style.FILL
+                    isAntiAlias = true
+                }
+                val borderPaint = android.graphics.Paint().apply {
+                    color = android.graphics.Color.parseColor("#FF6400")
+                    style = android.graphics.Paint.Style.STROKE
+                    strokeWidth = maxOf(3f, reportWidth * 0.005f)
+                    isAntiAlias = true
+                }
+                val path = android.graphics.Path().apply {
+                    val first = seg.polygon.first()
+                    moveTo(imgX + (first.x * overlayScale), imgY + (first.y * overlayScale))
+                    for (i in 1 until seg.polygon.size) {
+                        val pt = seg.polygon[i]
+                        lineTo(imgX + (pt.x * overlayScale), imgY + (pt.y * overlayScale))
+                    }
+                    close()
+                }
+                canvas.drawPath(path, polyPaint)
+                canvas.drawPath(path, borderPaint)
+            }
+        }
+        
+        prediction.boundingBox?.let { bbox ->
+            val boxPaint = android.graphics.Paint().apply {
+                color = android.graphics.Color.CYAN
+                style = android.graphics.Paint.Style.STROKE
+                strokeWidth = maxOf(2f, reportWidth * 0.004f)
+                isAntiAlias = true
+            }
+            canvas.drawRect(
+                imgX + (bbox.x1.toFloat() * overlayScale),
+                imgY + (bbox.y1.toFloat() * overlayScale),
+                imgX + (bbox.x2.toFloat() * overlayScale),
+                imgY + (bbox.y2.toFloat() * overlayScale),
+                boxPaint
+            )
+        }
+        
+        // Details Card
+        val cardPaint = android.graphics.Paint().apply {
+            color = android.graphics.Color.parseColor("#1E293B")
+            style = android.graphics.Paint.Style.FILL
+        }
+        val cardMargin = 40f
+        canvas.drawRoundRect(
+            cardMargin,
+            infoY,
+            reportWidth - cardMargin,
+            infoY + infoH,
+            24f, 24f,
+            cardPaint
+        )
+        
+        val textX = cardMargin + 30f
+        val textValX = reportWidth - cardMargin - 30f
+        
+        val labelPaint = android.graphics.Paint().apply {
+            color = android.graphics.Color.parseColor("#94A3B8")
+            textSize = reportWidth * 0.035f
+            typeface = android.graphics.Typeface.DEFAULT
+            isAntiAlias = true
+        }
+        
+        val valPaint = android.graphics.Paint().apply {
+            color = android.graphics.Color.WHITE
+            textSize = reportWidth * 0.038f
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+            textAlign = android.graphics.Paint.Align.RIGHT
+            isAntiAlias = true
+        }
+        
+        val classValPaint = android.graphics.Paint().apply {
+            color = accentColor
+            textSize = reportWidth * 0.045f
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+            textAlign = android.graphics.Paint.Align.RIGHT
+            isAntiAlias = true
+        }
+        
+        var currentY = infoY + 50f
+        val spacing = 65f
+        
+        canvas.drawText("Diagnosis Class", textX, currentY, labelPaint)
+        canvas.drawText(prediction.disease, textValX, currentY, classValPaint)
+        currentY += spacing
+        
+        canvas.drawText("Confidence", textX, currentY, labelPaint)
+        canvas.drawText("${prediction.confidence}%", textValX, currentY, valPaint)
+        currentY += spacing
+        
+        canvas.drawText("Inference Speed", textX, currentY, labelPaint)
+        canvas.drawText("${prediction.processingTimeMs} ms", textValX, currentY, valPaint)
+        currentY += spacing
+        
+        canvas.drawText("Model", textX, currentY, labelPaint)
+        canvas.drawText("YOLOv5 Segmentation", textValX, currentY, valPaint)
+        currentY += spacing
+        
+        canvas.drawText("Prediction Status", textX, currentY, labelPaint)
+        canvas.drawText(if (prediction.success) "Success" else "Failed", textValX, currentY, valPaint)
+        currentY += spacing
+        
+        canvas.drawText("AI Segmentation", textX, currentY, labelPaint)
+        val segText = if (prediction.segmentation != null) "Fecal region overlay active" else "Not available"
+        val segColor = if (prediction.segmentation != null) android.graphics.Color.parseColor("#FF6400") else android.graphics.Color.GRAY
+        val segValPaint = android.graphics.Paint().apply {
+            color = segColor
+            textSize = reportWidth * 0.038f
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+            textAlign = android.graphics.Paint.Align.RIGHT
+            isAntiAlias = true
+        }
+        canvas.drawText(segText, textValX, currentY, segValPaint)
+        
+        // Recommendation Card
+        val recCardPaint = android.graphics.Paint().apply {
+            color = android.graphics.Color.parseColor("#1E293B")
+            style = android.graphics.Paint.Style.FILL
+        }
+        canvas.drawRoundRect(
+            cardMargin,
+            recY,
+            reportWidth - cardMargin,
+            recY + recH,
+            20f, 20f,
+            recCardPaint
+        )
+        
+        val recTitlePaint = android.graphics.Paint().apply {
+            color = android.graphics.Color.parseColor("#60A5FA")
+            textSize = reportWidth * 0.032f
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+            isAntiAlias = true
+        }
+        canvas.drawText("AI TREATMENT RECOMMENDATION", cardMargin + 30f, recY + 50f, recTitlePaint)
+        
+        val recTextPaint = android.graphics.Paint().apply {
+            color = android.graphics.Color.parseColor("#94A3B8")
+            textSize = reportWidth * 0.033f
+            typeface = android.graphics.Typeface.DEFAULT
+            isAntiAlias = true
+        }
+        
+        val recommendationText = if (isHealthy) {
+            "Maintain current biosecurity protocols. Keep flock litter dry and ensure clean ventilation to sustain current flock status."
+        } else {
+            "Quarantine affected birds immediately. Consult veterinarian to introduce specific antibiotics or electrolyte therapy. Clean feed trays with sanitizers."
+        }
+        
+        val maxTextWidth = reportWidth - cardMargin * 2f - 60f
+        val words = recommendationText.split(" ")
+        val lines = mutableListOf<String>()
+        var currentLine = StringBuilder()
+        
+        for (word in words) {
+            val testLine = if (currentLine.isEmpty()) word else "${currentLine} ${word}"
+            val measuredWidth = recTextPaint.measureText(testLine)
+            if (measuredWidth > maxTextWidth) {
+                lines.add(currentLine.toString())
+                currentLine = StringBuilder(word)
+            } else {
+                currentLine.append(if (currentLine.isEmpty()) word else " ${word}")
+            }
+        }
+        if (currentLine.isNotEmpty()) {
+            lines.add(currentLine.toString())
+        }
+        
+        var recTextY = recY + 95f
+        val textLineSpacing = 45f
+        for (line in lines) {
+            canvas.drawText(line, cardMargin + 30f, recTextY, recTextPaint)
+            recTextY += textLineSpacing
+        }
+        
+        scaledOriginal.recycle()
+        reportBitmap
+    } catch (e: Exception) {
+        e.printStackTrace()
+        null
+    }
+}
+
+private fun shareReportImage(context: android.content.Context, bitmap: android.graphics.Bitmap) {
+    try {
+        val cachePath = java.io.File(context.cacheDir, "images")
+        cachePath.mkdirs()
+        val imageFile = java.io.File(cachePath, "diagnostic_report.png")
+        val stream = java.io.FileOutputStream(imageFile)
+        bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream)
+        stream.close()
+        
+        val contentUri = androidx.core.content.FileProvider.getUriForFile(
+            context,
+            "com.smartpoultry.app.fileprovider",
+            imageFile
+        )
+        
+        if (contentUri != null) {
+            val shareIntent = android.content.Intent().apply {
+                action = android.content.Intent.ACTION_SEND
+                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                setDataAndType(contentUri, context.contentResolver.getType(contentUri))
+                putExtra(android.content.Intent.EXTRA_STREAM, contentUri)
+                type = "image/png"
+            }
+            context.startActivity(android.content.Intent.createChooser(shareIntent, "Share Diagnostic Report"))
+        }
+    } catch (e: Exception) {
+        e.printStackTrace()
+        android.widget.Toast.makeText(context, "Failed to share report: ${e.message}", android.widget.Toast.LENGTH_LONG).show()
     }
 }
