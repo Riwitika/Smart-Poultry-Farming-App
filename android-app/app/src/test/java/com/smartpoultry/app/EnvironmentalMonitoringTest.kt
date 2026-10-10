@@ -157,4 +157,196 @@ class EnvironmentalMonitoringTest {
         assertEquals("2024-01-04", parsed[2].date)
         assertEquals(1, parsed[2].farmId)
     }
+
+    @Test
+    fun testActualBundledCsvStatisticsAndJanuaryFirstRow() {
+        // Load the actual bundled CSV from file system
+        val csvFile = java.io.File("src/main/assets/mock_poultry_data_with_predictions.csv")
+        assertTrue("Asset file must exist", csvFile.exists())
+
+        val readings = mutableListOf<EnvironmentalReading>()
+        csvFile.forEachLine { line ->
+            val trimmed = line.trim()
+            if (trimmed.isNotEmpty() && !trimmed.startsWith("Date", ignoreCase = true)) {
+                val tokens = trimmed.split(",").map { it.trim() }
+                if (tokens.size >= 8) {
+                    val date = tokens[0]
+                    val farmId = tokens[1].toIntOrNull()
+                    val temp = tokens[2].toDoubleOrNull()
+                    val hum = tokens[3].toDoubleOrNull()
+                    val growth = tokens[4].toDoubleOrNull()
+                    val beh = tokens[5].toIntOrNull()
+                    val mort = tokens[6].toDoubleOrNull()
+                    val welf = tokens[7].toDoubleOrNull()
+                    val pred = if (tokens.size >= 9) tokens[8].toDoubleOrNull() ?: growth ?: 0.0 else growth ?: 0.0
+
+                    if (farmId != null && temp != null && hum != null && growth != null && beh != null && mort != null && welf != null) {
+                        readings.add(
+                            EnvironmentalReading(
+                                date = date,
+                                farmId = farmId,
+                                temperature = temp,
+                                humidity = hum,
+                                growthRate = growth,
+                                behaviorScore = beh,
+                                mortalityRate = mort,
+                                welfareScore = welf,
+                                predictedGrowthRate = pred
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        // Verify total count
+        assertEquals(100, readings.size)
+
+        // Verify January 1, 2024 exact record (Farm 3)
+        val jan1 = readings[0]
+        assertEquals("2024-01-01", jan1.date)
+        assertEquals(3, jan1.farmId)
+        assertEquals(26.88, jan1.temperature, 0.05)
+        assertEquals(77.25, jan1.humidity, 0.05)
+        assertEquals(5.22, jan1.welfareScore, 0.01)
+        assertEquals(0.0777, jan1.mortalityRate, 0.001)
+        assertEquals(1.29, jan1.growthRate, 0.01)
+        assertEquals(1.47, jan1.predictedGrowthRate, 0.01)
+
+        // Verify All Farms summary statistics
+        val minTemp = readings.minOf { it.temperature }
+        val maxTemp = readings.maxOf { it.temperature }
+        val avgTemp = readings.map { it.temperature }.average()
+        assertEquals(18.1, minTemp, 0.05)
+        assertEquals(31.8, maxTemp, 0.05)
+        assertEquals(26.0, avgTemp, 0.1)
+
+        val minHum = readings.minOf { it.humidity }
+        val maxHum = readings.maxOf { it.humidity }
+        val avgHum = readings.map { it.humidity }.average()
+        assertEquals(50.2, minHum, 0.05)
+        assertEquals(79.6, maxHum, 0.05)
+        assertEquals(65.5, avgHum, 0.1)
+
+        val avgWelfare = readings.map { it.welfareScore }.average()
+        assertEquals(6.43, avgWelfare, 0.01)
+
+        val avgMort = readings.map { it.mortalityRate }.average() * 100
+        assertEquals(5.79, avgMort, 0.01)
+    }
+
+    @Test
+    fun testFarmFilteringAndScopePartitioning() {
+        val csvFile = java.io.File("src/main/assets/mock_poultry_data_with_predictions.csv")
+        val readings = mutableListOf<EnvironmentalReading>()
+        csvFile.forEachLine { line ->
+            val trimmed = line.trim()
+            if (trimmed.isNotEmpty() && !trimmed.startsWith("Date", ignoreCase = true)) {
+                val tokens = trimmed.split(",").map { it.trim() }
+                if (tokens.size >= 8) {
+                    val farmId = tokens[1].toIntOrNull()
+                    val temp = tokens[2].toDoubleOrNull()
+                    val hum = tokens[3].toDoubleOrNull()
+                    val growth = tokens[4].toDoubleOrNull()
+                    val beh = tokens[5].toIntOrNull()
+                    val mort = tokens[6].toDoubleOrNull()
+                    val welf = tokens[7].toDoubleOrNull()
+                    val pred = if (tokens.size >= 9) tokens[8].toDoubleOrNull() ?: 0.0 else 0.0
+                    if (farmId != null && temp != null && hum != null && growth != null && beh != null && mort != null && welf != null) {
+                        readings.add(
+                            EnvironmentalReading(
+                                date = tokens[0],
+                                farmId = farmId,
+                                temperature = temp,
+                                humidity = hum,
+                                growthRate = growth,
+                                behaviorScore = beh,
+                                mortalityRate = mort,
+                                welfareScore = welf,
+                                predictedGrowthRate = pred
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        val farm1 = readings.filter { it.farmId == 1 }
+        val farm2 = readings.filter { it.farmId == 2 }
+        val farm3 = readings.filter { it.farmId == 3 }
+        val farm4 = readings.filter { it.farmId == 4 }
+
+        assertEquals(20, farm1.size)
+        assertEquals(26, farm2.size)
+        assertEquals(24, farm3.size)
+        assertEquals(30, farm4.size)
+        assertEquals(100, farm1.size + farm2.size + farm3.size + farm4.size)
+
+        // Verify farm-specific averages match independent recalculations
+        assertEquals(25.9, farm1.map { it.temperature }.average(), 0.1)
+        assertEquals(63.3, farm1.map { it.humidity }.average(), 0.1)
+        assertEquals(6.25, farm1.map { it.welfareScore }.average(), 0.05)
+
+        // Farm 2 verification (matches Environmental_Report_Farm2_2024-01-10.pdf)
+        val f2First = farm2[0]
+        assertEquals("2024-01-10", f2First.date)
+        assertEquals(2, f2First.farmId)
+        assertEquals(28.1, f2First.temperature, 0.1)
+        assertEquals(71.8, f2First.humidity, 0.1)
+        assertEquals(7.58, f2First.welfareScore, 0.01)
+        assertEquals(0.0416, f2First.mortalityRate, 0.001)
+        assertEquals(1.10, f2First.growthRate, 0.01)
+        assertEquals(1.46, f2First.predictedGrowthRate, 0.01)
+
+        assertEquals(18.2, farm2.minOf { it.temperature }, 0.05)
+        assertEquals(31.0, farm2.maxOf { it.temperature }, 0.05)
+        assertEquals(26.1, farm2.map { it.temperature }.average(), 0.1)
+        assertEquals(50.5, farm2.minOf { it.humidity }, 0.05)
+        assertEquals(78.9, farm2.maxOf { it.humidity }, 0.05)
+        assertEquals(66.1, farm2.map { it.humidity }.average(), 0.1)
+        assertEquals(6.65, farm2.map { it.welfareScore }.average(), 0.01)
+        assertEquals(6.22, farm2.map { it.mortalityRate }.average() * 100, 0.01)
+
+        // Farm 3 & 4 counts and ranges
+        assertEquals(24, farm3.size)
+        assertEquals(25.3, farm3.map { it.temperature }.average(), 0.1)
+        assertEquals(66.9, farm3.map { it.humidity }.average(), 0.1)
+
+        assertEquals(30, farm4.size)
+        assertEquals(26.5, farm4.map { it.temperature }.average(), 0.1)
+        assertEquals(65.3, farm4.map { it.humidity }.average(), 0.1)
+    }
+
+    @Test
+    fun testSingleRecordAndEmptyDatasetResilience() {
+        val emptyList = emptyList<EnvironmentalReading>()
+        val avgTempEmpty = if (emptyList.isNotEmpty()) emptyList.map { it.temperature }.average() else 0.0
+        val minTempEmpty = emptyList.minOfOrNull { it.temperature } ?: 0.0
+        assertEquals(0.0, avgTempEmpty, 0.001)
+        assertEquals(0.0, minTempEmpty, 0.001)
+
+        val single = listOf(
+            EnvironmentalReading(
+                date = "2024-05-01",
+                farmId = 1,
+                temperature = 25.0,
+                humidity = 60.0,
+                growthRate = 1.5,
+                behaviorScore = 7,
+                mortalityRate = 0.02,
+                welfareScore = 8.0,
+                predictedGrowthRate = 1.5
+            )
+        )
+        val minData = single.minOf { it.temperature }.toFloat()
+        val maxData = single.maxOf { it.temperature }.toFloat()
+        val delta = maxData - minData
+        val margin = if (delta == 0f) maxData * 0.15f else delta * 0.15f
+        val yMin = minData - margin
+        val yMax = maxData + margin
+
+        assertTrue("Range must be strictly greater than 0", (yMax - yMin) > 0f)
+        assertEquals(25.0f * 0.15f, margin, 0.001f)
+    }
 }
+

@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -121,14 +122,17 @@ fun EnvironmentalScreen(
                                 )
                             )
                         )
-                        .padding(top = 44.dp, start = 20.dp, end = 20.dp, bottom = 22.dp)
+                        .padding(top = 44.dp, start = 20.dp, end = 20.dp, bottom = 20.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f, fill = false)
+                        ) {
                             Box(
                                 modifier = Modifier
                                     .size(38.dp)
@@ -145,42 +149,45 @@ fun EnvironmentalScreen(
                                 )
                             }
 
-                            Spacer(modifier = Modifier.width(14.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
 
                             Column {
                                 Text(
                                     text = "Environmental Monitoring",
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Black,
-                                    color = Color.White
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    maxLines = 1
                                 )
                                 Text(
                                     text = "Shed Microclimate & Flock Performance",
-                                    fontSize = 12.sp,
+                                    fontSize = 11.sp,
                                     color = Color(0xFF94A3B8),
-                                    fontWeight = FontWeight.Medium
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1
                                 )
                             }
                         }
 
-                        // Download Report Action Button
+                        Spacer(modifier = Modifier.width(10.dp))
+
+                        // Compact, balanced Download Action Button matching Back button dimensions
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFF34D399))
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFF1E293B))
+                                .border(1.dp, Color(0xFF34D399).copy(alpha = 0.45f), CircleShape)
                                 .clickable {
                                     val farmStr = if (uiState.selectedFarmId != null) "Farm${uiState.selectedFarmId}" else "AllFarms"
                                     val dateStr = uiState.currentReading?.date ?: "latest"
                                     downloadReportLauncher.launch("Environmental_Report_${farmStr}_${dateStr}.pdf")
-                                }
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                                },
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = "Download Report",
-                                color = Color(0xFF0F172A),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
+                            DownloadIcon(
+                                modifier = Modifier.size(17.dp),
+                                tint = Color(0xFF34D399)
                             )
                         }
                     }
@@ -192,14 +199,46 @@ fun EnvironmentalScreen(
                         .padding(horizontal = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Farm Filter Chips
+                    // Farm Filter Chips & Compact Secondary Download Action
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = "Farm Location",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF94A3B8)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Farm Location",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF94A3B8)
+                            )
+
+                            // Compact secondary action with single-line label
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable {
+                                        val farmStr = if (uiState.selectedFarmId != null) "Farm${uiState.selectedFarmId}" else "AllFarms"
+                                        val dateStr = uiState.currentReading?.date ?: "latest"
+                                        downloadReportLauncher.launch("Environmental_Report_${farmStr}_${dateStr}.pdf")
+                                    }
+                                    .padding(horizontal = 6.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                DownloadIcon(
+                                    modifier = Modifier.size(13.dp),
+                                    tint = Color(0xFF34D399)
+                                )
+                                Text(
+                                    text = "Download Report",
+                                    fontSize = 11.sp,
+                                    color = Color(0xFF34D399),
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+
                         LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -236,8 +275,13 @@ fun EnvironmentalScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column {
+                                val farmInfo = if (uiState.selectedFarmId == null) {
+                                    if (current != null) " • Farm #${current.farmId}" else ""
+                                } else {
+                                    " • Farm #${uiState.selectedFarmId}"
+                                }
                                 Text(
-                                    text = "Observation Date",
+                                    text = "Observation Date$farmInfo",
                                     fontSize = 11.sp,
                                     color = Color(0xFF94A3B8),
                                     fontWeight = FontWeight.Medium
@@ -729,3 +773,49 @@ private fun ComparativeGrowthChart(
         Text(text = "Predicted", fontSize = 11.sp, color = Color(0xFF94A3B8))
     }
 }
+
+@Composable
+private fun DownloadIcon(
+    modifier: Modifier = Modifier,
+    tint: Color = Color(0xFF34D399)
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val stroke = 1.75.dp.toPx()
+
+        // Tray line at bottom
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.15f, h * 0.85f),
+            end = Offset(w * 0.85f, h * 0.85f),
+            strokeWidth = stroke,
+            cap = androidx.compose.ui.graphics.StrokeCap.Round
+        )
+        // Vertical arrow stem
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.5f, h * 0.16f),
+            end = Offset(w * 0.5f, h * 0.65f),
+            strokeWidth = stroke,
+            cap = androidx.compose.ui.graphics.StrokeCap.Round
+        )
+        // Left arrow barb
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.28f, h * 0.44f),
+            end = Offset(w * 0.5f, h * 0.65f),
+            strokeWidth = stroke,
+            cap = androidx.compose.ui.graphics.StrokeCap.Round
+        )
+        // Right arrow barb
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.72f, h * 0.44f),
+            end = Offset(w * 0.5f, h * 0.65f),
+            strokeWidth = stroke,
+            cap = androidx.compose.ui.graphics.StrokeCap.Round
+        )
+    }
+}
+
