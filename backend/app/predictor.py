@@ -6,9 +6,11 @@ import onnxruntime as ort
 from .config import settings
 
 class YoloPredictor:
-    def __init__(self):
+    def __init__(self, conf_thres: float = 0.25, iou_thres: float = 0.45):
         self.session = None
         self.input_name = None
+        self.conf_thres = conf_thres
+        self.iou_thres = iou_thres
 
     @property
     def model(self):
@@ -27,11 +29,13 @@ class YoloPredictor:
             self.input_name = self.session.get_inputs()[0].name
             print("ONNX model loaded successfully!")
 
-    def predict(self, image_path: str):
+    def predict(self, image_path: str, conf_thres: float = None, iou_thres: float = None):
         if self.session is None:
             self.load_model()
         
         start_time = time.time()
+        c_thres = conf_thres if conf_thres is not None else self.conf_thres
+        i_thres = iou_thres if iou_thres is not None else self.iou_thres
         
         # Load and resize image to 640x640 as expected by YOLOv5
         img = Image.open(image_path).convert("RGB")
@@ -48,15 +52,14 @@ class YoloPredictor:
         output0 = outputs[0][0] # shape [25200, 41]
         output1 = outputs[1][0] # shape [32, 160, 160] (prototype masks)
         
-        # Filter detections (confidence threshold 0.25)
-        conf_thres = 0.25
+        # Filter detections with confidence threshold
         obj_conf = output0[:, 4]
         class_scores = output0[:, 5:9] # Only 4 classes
         class_ids = np.argmax(class_scores, axis=1)
         class_confs = class_scores[np.arange(len(class_scores)), class_ids]
         
         scores = obj_conf * class_confs
-        mask = scores > conf_thres
+        mask = scores > c_thres
         
         filtered_output = output0[mask]
         filtered_scores = scores[mask]
@@ -64,7 +67,7 @@ class YoloPredictor:
         filtered_boxes = filtered_output[:, :4] # [x_center, y_center, width, height]
         
         # Run Non-Maximum Suppression (NMS) in NumPy
-        keep = self.numpy_nms(filtered_boxes, filtered_scores, iou_threshold=0.45)
+        keep = self.numpy_nms(filtered_boxes, filtered_scores, iou_threshold=i_thres)
         
         # Extract class mapping
         class_mapping = {
@@ -144,11 +147,11 @@ class YoloPredictor:
                 "height": height_orig,
                 "polygon": polygon
             }
+            prediction = class_mapping.get(raw_class.lower(), raw_class.capitalize())
         else:
-            raw_class = "healthy"
-            confidence = 100.0
+            prediction = "No Detection"
+            confidence = 0.0
             
-        prediction = class_mapping.get(raw_class.lower(), raw_class.capitalize())
         processing_time_ms = int((time.time() - start_time) * 1000)
         
         return prediction, confidence, processing_time_ms, bbox, segmentation

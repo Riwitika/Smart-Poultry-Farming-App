@@ -29,6 +29,12 @@ abstract class RepositoryModule {
         firestoreRepositoryImpl: FirestoreRepositoryImpl
     ): FirestoreRepository
 
+    @Binds
+    @Singleton
+    abstract fun bindEnvironmentalRepository(
+        environmentalRepositoryImpl: com.smartpoultry.app.data.repository.EnvironmentalRepositoryImpl
+    ): com.smartpoultry.app.domain.repository.EnvironmentalRepository
+
     companion object {
         @Provides
         @Singleton

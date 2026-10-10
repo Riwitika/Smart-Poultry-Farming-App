@@ -8,6 +8,7 @@ import com.smartpoultry.app.ui.screens.auth.ForgotPasswordScreen
 import com.smartpoultry.app.ui.screens.auth.LoginScreen
 import com.smartpoultry.app.ui.screens.auth.RegisterScreen
 import com.smartpoultry.app.ui.screens.dashboard.DashboardScreen
+import com.smartpoultry.app.ui.screens.environmental.EnvironmentalScreen
 import com.smartpoultry.app.ui.screens.history.HistoryScreen
 import com.smartpoultry.app.ui.screens.prediction.PredictionScreen
 import com.smartpoultry.app.ui.screens.profile.ProfileScreen
@@ -80,7 +81,15 @@ fun NavGraph(
                 onNavigateToPrediction = { navController.navigate(Screen.Prediction.route) },
                 onNavigateToHistory = { navController.navigate(Screen.History.route) },
                 onNavigateToProfile = { navController.navigate(Screen.Profile.route) },
-                onNavigateToSettings = { navController.navigate(Screen.Settings.route) }
+                onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
+                onNavigateToEnvironmental = { navController.navigate(Screen.Environmental.route) }
+            )
+        }
+
+        composable(Screen.Environmental.route) {
+            EnvironmentalScreen(
+                navController = navController,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
 

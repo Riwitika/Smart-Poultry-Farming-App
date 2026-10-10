@@ -463,8 +463,18 @@ fun PremiumResultCard(
     prediction: com.smartpoultry.app.domain.model.Prediction,
     selectedImageUri: Uri?
 ) {
-    val isHealthy = prediction.disease.lowercase().contains("healthy")
-    val accentColor = if (isHealthy) Color(0xFF22C55E) else Color(0xFFEF4444)
+    val isHealthy = prediction.disease.lowercase().contains("healthy") && 
+                    !prediction.disease.lowercase().contains("no detection") &&
+                    !prediction.disease.lowercase().contains("uncertain")
+    val isNoDetection = prediction.disease.lowercase().contains("no detection") || 
+                        prediction.disease.lowercase().contains("uncertain") ||
+                        !prediction.success
+
+    val accentColor = when {
+        isNoDetection -> Color(0xFFF59E0B)
+        isHealthy -> Color(0xFF22C55E)
+        else -> Color(0xFFEF4444)
+    }
     
     val animatedProgress by animateFloatAsState(
         targetValue = (prediction.confidence / 100f).toFloat(),
@@ -596,10 +606,10 @@ fun PremiumResultCard(
             )
             Spacer(modifier = Modifier.height(10.dp))
             ResultFieldRow(
-                icon = Icons.Default.Check,
+                icon = if (isNoDetection) Icons.Default.Info else Icons.Default.Check,
                 iconColor = accentColor,
                 label = "Prediction Status",
-                value = if (prediction.success) "Success" else "Failed"
+                value = if (isNoDetection) "No Detection" else if (prediction.success) "Success" else "Failed"
             )
             if (prediction.segmentation != null) {
                 Spacer(modifier = Modifier.height(10.dp))
@@ -629,10 +639,10 @@ fun PremiumResultCard(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 
-                val recommendation = if (isHealthy) {
-                    "Maintain current biosecurity protocols. Keep flock litter dry and ensure clean ventilation to sustain current flock status."
-                } else {
-                    "Quarantine affected birds immediately. Consult veterinarian to introduce specific antibiotics or electrolyte therapy. Clean feed trays with sanitizers."
+                val recommendation = when {
+                    isNoDetection -> "No clear poultry fecal dropping detected. Ensure the sample is well-lit, centered, in-focus, and re-capture or upload a clearer photograph."
+                    isHealthy -> "Maintain current biosecurity protocols. Keep flock litter dry and ensure clean ventilation to sustain current flock status."
+                    else -> "Quarantine affected birds immediately. Consult veterinarian to introduce specific antibiotics or electrolyte therapy. Clean feed trays with sanitizers."
                 }
                 Text(
                     text = recommendation,
@@ -646,24 +656,70 @@ fun PremiumResultCard(
             
             val context = LocalContext.current
             val coroutineScope = rememberCoroutineScope()
-            
-            PrimaryButton(
-                text = "Share Diagnosis",
-                onClick = {
-                    if (selectedImageUri != null) {
-                        coroutineScope.launch {
-                            val bitmap = generateDiagnosticReport(context, selectedImageUri, prediction)
-                            if (bitmap != null) {
-                                shareReportImage(context, bitmap)
-                            } else {
-                                android.widget.Toast.makeText(context, "Error generating report", android.widget.Toast.LENGTH_SHORT).show()
+
+            val downloadDiagnosisLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.CreateDocument("image/png")
+            ) { targetUri ->
+                if (targetUri != null && selectedImageUri != null) {
+                    coroutineScope.launch {
+                        val bitmap = generateDiagnosticReport(context, selectedImageUri, prediction)
+                        if (bitmap != null) {
+                            try {
+                                context.contentResolver.openOutputStream(targetUri)?.use { outStream ->
+                                    bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, outStream)
+                                }
+                                android.widget.Toast.makeText(context, "Report downloaded successfully", android.widget.Toast.LENGTH_SHORT).show()
+                            } catch (e: Exception) {
+                                android.widget.Toast.makeText(context, "Failed to save: ${e.message}", android.widget.Toast.LENGTH_SHORT).show()
                             }
                         }
                     }
-                },
+                }
+            }
+
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                enabled = prediction.success && selectedImageUri != null
-            )
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(54.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .border(1.dp, Color(0xFF34D399), RoundedCornerShape(16.dp))
+                        .clickable(enabled = (prediction.success || isNoDetection) && selectedImageUri != null) {
+                            val diseaseClean = prediction.disease.replace(" ", "_")
+                            val timeStr = System.currentTimeMillis()
+                            downloadDiagnosisLauncher.launch("Diagnosis_Report_${diseaseClean}_${timeStr}.png")
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Download",
+                        color = Color(0xFF34D399),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                PrimaryButton(
+                    text = "Share",
+                    onClick = {
+                        if (selectedImageUri != null) {
+                            coroutineScope.launch {
+                                val bitmap = generateDiagnosticReport(context, selectedImageUri, prediction)
+                                if (bitmap != null) {
+                                    shareReportImage(context, bitmap)
+                                } else {
+                                    android.widget.Toast.makeText(context, "Error generating report", android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                    enabled = (prediction.success || isNoDetection) && selectedImageUri != null
+                )
+            }
         }
     }
 }
@@ -827,11 +883,17 @@ private fun generateDiagnosticReport(
         }
         canvas.drawRect(0f, 0f, reportWidth.toFloat(), reportHeight.toFloat(), bgPaint)
         
-        val isHealthy = prediction.disease.lowercase().contains("healthy")
-        val accentColor = if (isHealthy) {
-            android.graphics.Color.parseColor("#22C55E") // Green
-        } else {
-            android.graphics.Color.parseColor("#EF4444") // Red
+        val isHealthy = prediction.disease.lowercase().contains("healthy") && 
+                        !prediction.disease.lowercase().contains("no detection") &&
+                        !prediction.disease.lowercase().contains("uncertain")
+        val isNoDetection = prediction.disease.lowercase().contains("no detection") || 
+                            prediction.disease.lowercase().contains("uncertain") ||
+                            !prediction.success
+
+        val accentColor = when {
+            isNoDetection -> android.graphics.Color.parseColor("#F59E0B") // Amber
+            isHealthy -> android.graphics.Color.parseColor("#22C55E") // Green
+            else -> android.graphics.Color.parseColor("#EF4444") // Red
         }
         
         // Header
@@ -973,7 +1035,8 @@ private fun generateDiagnosticReport(
         currentY += spacing
         
         canvas.drawText("Prediction Status", textX, currentY, labelPaint)
-        canvas.drawText(if (prediction.success) "Success" else "Failed", textValX, currentY, valPaint)
+        val statusText = if (isNoDetection) "No Detection" else if (prediction.success) "Success" else "Failed"
+        canvas.drawText(statusText, textValX, currentY, valPaint)
         currentY += spacing
         
         canvas.drawText("AI Segmentation", textX, currentY, labelPaint)
@@ -1017,10 +1080,10 @@ private fun generateDiagnosticReport(
             isAntiAlias = true
         }
         
-        val recommendationText = if (isHealthy) {
-            "Maintain current biosecurity protocols. Keep flock litter dry and ensure clean ventilation to sustain current flock status."
-        } else {
-            "Quarantine affected birds immediately. Consult veterinarian to introduce specific antibiotics or electrolyte therapy. Clean feed trays with sanitizers."
+        val recommendationText = when {
+            isNoDetection -> "No clear poultry fecal dropping detected. Ensure the sample is well-lit, centered, and in focus, then capture or select a clearer image."
+            isHealthy -> "Maintain current biosecurity protocols. Keep flock litter dry and ensure clean ventilation to sustain current flock status."
+            else -> "Quarantine affected birds immediately. Consult veterinarian to introduce specific antibiotics or electrolyte therapy. Clean feed trays with sanitizers."
         }
         
         val maxTextWidth = reportWidth - cardMargin * 2f - 60f

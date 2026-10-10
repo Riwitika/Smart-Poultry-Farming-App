@@ -73,7 +73,7 @@ class PredictionViewModel @Inject constructor(
                                 confidence = prediction.confidence,
                                 processingTime = prediction.processingTimeMs,
                                 modelName = "YOLOv5 Segmentation",
-                                predictionStatus = "Success",
+                                predictionStatus = if (!prediction.success || prediction.disease.equals("No Detection", ignoreCase = true)) "No Detection" else "Success",
                                 createdAt = System.currentTimeMillis()
                             )
                             savePredictionToFirestoreWithRetry(record, prediction)

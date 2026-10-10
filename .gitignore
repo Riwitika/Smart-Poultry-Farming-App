@@ -10,4 +10,6 @@ backend/outputs/
 dataset/
 venv/
 backend/venv/
+YOLOv8 best.onnx
+YOLOv8 best.pt
 

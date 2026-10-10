@@ -98,12 +98,13 @@ async def predict_image(file: UploadFile = File(...)):
     except Exception as e:
         print(f"Warning: Failed to delete temp file {temp_file_path}: {e}")
         
+    is_detected = (prediction != "No Detection")
     return {
-        "success": True,
+        "success": is_detected,
         "prediction": prediction,
         "confidence": confidence,
         "processing_time_ms": processing_time_ms,
         "bounding_box": bbox,
         "segmentation": segmentation,
-        "message": "Prediction completed successfully"
+        "message": "Prediction completed successfully" if is_detected else "No poultry fecal dropping detected with sufficient confidence"
     }
