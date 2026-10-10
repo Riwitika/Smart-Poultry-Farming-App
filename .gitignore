@@ -1,15 +1,33 @@
+# Gradle and IDE
 .gradle/
 .idea/
 build/
 local.properties
+
+# Python and virtual environments
 __pycache__/
 *.pyc
 .env
-backend/uploads/
-backend/outputs/
+.env*
 dataset/
 venv/
 backend/venv/
+backend/uploads/
+backend/outputs/
+
+# Android build outputs and packages
+*.apk
+*.aab
+android-app/app/release/
+
+# Sensitive credentials and signing keys
+*service*account*.json
+*service-account*.json
+*.jks
+*.keystore
+*.pem
+*.key
+
+# Model development binaries
 YOLOv8 best.onnx
 YOLOv8 best.pt
-
