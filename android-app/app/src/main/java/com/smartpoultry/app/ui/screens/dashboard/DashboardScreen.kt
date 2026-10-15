@@ -3,6 +3,7 @@ package com.smartpoultry.app.ui.screens.dashboard
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +33,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,18 +47,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.smartpoultry.app.R
 import com.smartpoultry.app.ui.components.BarChart
 import com.smartpoultry.app.ui.components.LineChart
 import com.smartpoultry.app.ui.components.PieChart
 import com.smartpoultry.app.ui.components.MascotIllustration
 import com.smartpoultry.app.ui.components.FloatingBottomNavigation
 import com.smartpoultry.app.ui.components.ScreenContainer
+import com.smartpoultry.app.util.DiseaseTranslationHelper
+import com.smartpoultry.app.util.FeatureFlags
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -107,29 +113,56 @@ fun DashboardScreen(
                         )
                         .padding(top = 44.dp, start = 20.dp, end = 20.dp, bottom = 28.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            val name = uiState.userProfile?.fullName ?: "Riwitika"
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        // Top bar row: App subtitle & Settings button
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Text(
-                                text = "Good Evening, $name 👋",
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Black,
-                                color = Color.White
-                            )
-                            Text(
-                                text = "AI Poultry Health Assistant",
+                                text = stringResource(R.string.dashboard_subtitle),
                                 fontSize = 13.sp,
                                 color = Color(0xFF94A3B8),
                                 fontWeight = FontWeight.Medium
                             )
+
+                            // Polished Settings Button
+                            IconButton(
+                                onClick = onNavigateToSettings,
+                                modifier = Modifier
+                                    .size(42.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFF1E293B).copy(alpha = 0.9f))
+                                    .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Settings,
+                                    contentDescription = stringResource(R.string.settings_title),
+                                    tint = Color(0xFF34D399),
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
                         }
 
-                        // Friendly Mascot
-                        MascotIllustration(modifier = Modifier.size(72.dp))
+                        // Hero greeting and Mascot
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            val name = uiState.userProfile?.fullName ?: "Riwitika"
+                            Text(
+                                text = stringResource(R.string.greeting_good_evening, name),
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Black,
+                                color = Color.White,
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            // Friendly Mascot
+                            MascotIllustration(modifier = Modifier.size(72.dp))
+                        }
                     }
                 }
 
@@ -155,14 +188,14 @@ fun DashboardScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Flock Health Index",
+                                    text = stringResource(R.string.flock_health_index),
                                     fontSize = 17.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = Color.White
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Realtime biosafety score based on last scans",
+                                    text = stringResource(R.string.flock_health_desc),
                                     fontSize = 11.sp,
                                     color = Color(0xFF94A3B8)
                                 )
@@ -174,14 +207,14 @@ fun DashboardScreen(
                                         .background(
                                             Brush.linearGradient(
                                                 colors = listOf(Color(0xFF34D399), Color(0xFF059669))
-                                            )
+                                             )
                                         )
                                         .clickable { onNavigateToPrediction() }
                                         .padding(vertical = 12.dp, horizontal = 20.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = "Start New Diagnosis",
+                                        text = stringResource(R.string.start_new_diagnosis),
                                         color = Color(0xFF0F172A),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Black
@@ -191,7 +224,7 @@ fun DashboardScreen(
 
                             Spacer(modifier = Modifier.width(20.dp))
 
-                            // Futuristic Circular score (96% placeholder or calculated score)
+                            // Futuristic Circular score
                             Box(
                                 modifier = Modifier
                                     .size(96.dp)
@@ -199,7 +232,6 @@ fun DashboardScreen(
                                     .background(Color(0xFF0F172A)),
                                 contentAlignment = Alignment.Center
                             ) {
-                                // Glowing Ring
                                 CircularProgressIndicator(
                                     progress = 0.96f,
                                     color = Color(0xFF34D399),
@@ -214,7 +246,7 @@ fun DashboardScreen(
                                         color = Color(0xFF34D399)
                                     )
                                     Text(
-                                        text = "Optimal",
+                                        text = stringResource(R.string.health_status_optimal),
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFF94A3B8)
@@ -224,62 +256,64 @@ fun DashboardScreen(
                         }
                     }
 
-                    // Environmental Telemetry Quick Access Card
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onNavigateToEnvironmental() },
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                    ) {
-                        Row(
+                    // Environmental Telemetry Quick Access Card (Temporarily guarded by FeatureFlags)
+                    if (FeatureFlags.ENABLE_ENVIRONMENTAL_MONITORING) {
+                        Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                                .clickable { onNavigateToEnvironmental() },
+                            shape = RoundedCornerShape(20.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f)
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(0xFF38BDF8).copy(alpha = 0.15f)),
-                                    contentAlignment = Alignment.Center
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Info,
-                                        contentDescription = null,
-                                        tint = Color(0xFF38BDF8),
-                                        modifier = Modifier.size(22.dp)
-                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .size(44.dp)
+                                            .clip(CircleShape)
+                                            .background(Color(0xFF38BDF8).copy(alpha = 0.15f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Info,
+                                            contentDescription = null,
+                                            tint = Color(0xFF38BDF8),
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(14.dp))
+                                    Column {
+                                        Text(
+                                            text = stringResource(R.string.environmental_monitoring),
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
+                                        )
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = stringResource(R.string.environmental_monitoring_desc),
+                                            fontSize = 11.sp,
+                                            color = Color(0xFF94A3B8)
+                                        )
+                                    }
                                 }
-                                Spacer(modifier = Modifier.width(14.dp))
-                                Column {
-                                    Text(
-                                        text = "Environmental Monitoring",
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White
-                                    )
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = "Temperature, humidity & flock welfare trends",
-                                        fontSize = 11.sp,
-                                        color = Color(0xFF94A3B8)
-                                    )
-                                }
+                                Icon(
+                                    imageVector = Icons.Default.PlayArrow,
+                                    contentDescription = stringResource(R.string.open_environmental_monitor),
+                                    tint = Color(0xFF34D399),
+                                    modifier = Modifier.size(20.dp)
+                                )
                             }
-                            Icon(
-                                imageVector = Icons.Default.PlayArrow,
-                                contentDescription = "Open Environmental Monitor",
-                                tint = Color(0xFF34D399),
-                                modifier = Modifier.size(20.dp)
-                            )
                         }
                     }
 
@@ -291,21 +325,21 @@ fun DashboardScreen(
                         uiState.predictions.map { it.confidence }.average()
                     } else 0.0
 
-                    // Beautiful Statistics Grid (Using exact palette)
+                    // Statistics Grid
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             StatsCard(
-                                label = "Total Scans",
+                                label = stringResource(R.string.stat_total_scans),
                                 value = totalPredictions.toString(),
                                 icon = Icons.Default.List,
                                 iconColor = Color(0xFF60A5FA),
                                 modifier = Modifier.weight(1f)
                             )
                             StatsCard(
-                                label = "Healthy Feces",
+                                label = stringResource(R.string.stat_healthy_feces),
                                 value = healthyPredictions.toString(),
                                 icon = Icons.Default.CheckCircle,
                                 iconColor = Color(0xFF22C55E),
@@ -317,15 +351,15 @@ fun DashboardScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             StatsCard(
-                                label = "Diseased Feces",
+                                label = stringResource(R.string.stat_diseased_feces),
                                 value = diseasePredictions.toString(),
                                 icon = Icons.Default.Warning,
                                 iconColor = Color(0xFFEF4444),
                                 modifier = Modifier.weight(1f)
                             )
                             StatsCard(
-                                label = "Avg Confidence",
-                                value = "${String.format("%.1f", averageConfidence)}%",
+                                label = stringResource(R.string.stat_avg_confidence),
+                                value = "${String.format(Locale.getDefault(), "%.1f", averageConfidence)}%",
                                 icon = Icons.Default.Info,
                                 iconColor = Color(0xFFFBBF24),
                                 modifier = Modifier.weight(1f)
@@ -335,7 +369,7 @@ fun DashboardScreen(
 
                     // Realtime Analytics Title
                     Text(
-                        text = "Realtime Analytics",
+                        text = stringResource(R.string.realtime_analytics),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White,
@@ -343,10 +377,12 @@ fun DashboardScreen(
                     )
 
                     // Chart 1: Donut Chart Health Status
-                    ChartContainer(title = "Health Status Distribution") {
+                    val healthyLabel = stringResource(R.string.label_healthy)
+                    val diseasedLabel = stringResource(R.string.label_diseased)
+                    ChartContainer(title = stringResource(R.string.chart_health_distribution)) {
                         val pieData = mapOf(
-                            "Healthy" to healthyPredictions.toFloat(),
-                            "Diseased" to diseasePredictions.toFloat()
+                            healthyLabel to healthyPredictions.toFloat(),
+                            diseasedLabel to diseasePredictions.toFloat()
                         )
                         PieChart(
                             data = pieData,
@@ -355,7 +391,7 @@ fun DashboardScreen(
                     }
 
                     // Chart 2: Detailed disease breakdown
-                    ChartContainer(title = "Detected Diseases Breakdown") {
+                    ChartContainer(title = stringResource(R.string.chart_disease_breakdown)) {
                         val diseaseGroups = uiState.predictions
                             .filter { !it.diseaseName.lowercase().contains("healthy") }
                             .groupBy { it.diseaseName }
@@ -368,7 +404,7 @@ fun DashboardScreen(
                     }
 
                     // Chart 3: Scan Activity
-                    ChartContainer(title = "Weekly Scan Activity") {
+                    ChartContainer(title = stringResource(R.string.chart_weekly_activity)) {
                         val lastSeven = uiState.predictions.take(7).reversed()
                         val sdf = SimpleDateFormat("MM/dd", Locale.getDefault())
                         val barData = lastSeven.map { record ->
@@ -384,7 +420,7 @@ fun DashboardScreen(
                     }
 
                     // Chart 4: Confidence Trend
-                    ChartContainer(title = "Diagnostics Confidence Trend") {
+                    ChartContainer(title = stringResource(R.string.chart_confidence_trend)) {
                         val trendData = uiState.predictions.take(10).reversed().map { it.confidence.toFloat() }
                         LineChart(
                             data = trendData,

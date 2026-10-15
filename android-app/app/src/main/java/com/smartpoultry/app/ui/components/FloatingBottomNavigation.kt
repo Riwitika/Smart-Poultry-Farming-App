@@ -29,21 +29,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.smartpoultry.app.R
 
-sealed class BottomNavItem(val route: String, val title: String, val icon: ImageVector) {
-    object Dashboard : BottomNavItem("dashboard", "Home", Icons.Default.Home)
-    object Diagnose : BottomNavItem("prediction", "Diagnose", Icons.Default.Favorite)
-    object History : BottomNavItem("history", "History", Icons.Default.List)
-    object Profile : BottomNavItem("profile", "Profile", Icons.Default.Person)
+sealed class BottomNavItem(val route: String, val titleResId: Int, val icon: ImageVector) {
+    object Dashboard : BottomNavItem("dashboard", R.string.nav_home, Icons.Default.Home)
+    object Diagnose : BottomNavItem("prediction", R.string.nav_diagnose, Icons.Default.Favorite)
+    object History : BottomNavItem("history", R.string.nav_history, Icons.Default.List)
+    object Profile : BottomNavItem("profile", R.string.nav_profile, Icons.Default.Person)
 }
 
 @Composable
@@ -89,6 +90,7 @@ fun FloatingBottomNavigation(
                     targetValue = if (isSelected) 5.dp else 0.dp,
                     animationSpec = tween(300)
                 )
+                val itemTitle = stringResource(item.titleResId)
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -109,13 +111,13 @@ fun FloatingBottomNavigation(
                 ) {
                     Icon(
                         imageVector = item.icon,
-                        contentDescription = item.title,
+                        contentDescription = itemTitle,
                         tint = tintColor,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.size(2.dp))
                     Text(
-                        text = item.title,
+                        text = itemTitle,
                         fontSize = 10.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         color = tintColor

@@ -14,6 +14,7 @@ import com.smartpoultry.app.ui.screens.prediction.PredictionScreen
 import com.smartpoultry.app.ui.screens.profile.ProfileScreen
 import com.smartpoultry.app.ui.screens.settings.SettingsScreen
 import com.smartpoultry.app.ui.screens.splash.SplashScreen
+import com.smartpoultry.app.util.FeatureFlags
 
 @Composable
 fun NavGraph(
@@ -82,15 +83,21 @@ fun NavGraph(
                 onNavigateToHistory = { navController.navigate(Screen.History.route) },
                 onNavigateToProfile = { navController.navigate(Screen.Profile.route) },
                 onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
-                onNavigateToEnvironmental = { navController.navigate(Screen.Environmental.route) }
+                onNavigateToEnvironmental = {
+                    if (FeatureFlags.ENABLE_ENVIRONMENTAL_MONITORING) {
+                        navController.navigate(Screen.Environmental.route)
+                    }
+                }
             )
         }
 
-        composable(Screen.Environmental.route) {
-            EnvironmentalScreen(
-                navController = navController,
-                onNavigateBack = { navController.popBackStack() }
-            )
+        if (FeatureFlags.ENABLE_ENVIRONMENTAL_MONITORING) {
+            composable(Screen.Environmental.route) {
+                EnvironmentalScreen(
+                    navController = navController,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
         }
 
         composable(Screen.Prediction.route) {
