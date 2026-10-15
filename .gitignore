@@ -31,3 +31,9 @@ android-app/app/release/
 # Model development binaries
 YOLOv8 best.onnx
 YOLOv8 best.pt
+backend/models/backup_yolov5s/
+backend/models/incoming/
+
+# Local audit and benchmark directories
+benchmark_audit_fresh/
+final_audit/
