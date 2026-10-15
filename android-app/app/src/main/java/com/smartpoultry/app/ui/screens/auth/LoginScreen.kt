@@ -25,12 +25,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.smartpoultry.app.R
 import com.smartpoultry.app.ui.components.InputField
 import com.smartpoultry.app.ui.components.MascotIllustration
 import com.smartpoultry.app.ui.components.PrimaryButton
@@ -78,14 +80,14 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "Welcome Back",
+                text = stringResource(R.string.welcome_back),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Black,
                 color = Color.White
             )
 
             Text(
-                text = "Sign in to monitor your flock's health",
+                text = stringResource(R.string.login_subtitle),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 color = Color(0xFF94A3B8),
@@ -98,7 +100,7 @@ fun LoginScreen(
             InputField(
                 value = emailState.value,
                 onValueChange = { emailState.value = it },
-                label = "Email Address",
+                label = stringResource(R.string.label_email_address),
                 keyboardType = KeyboardType.Email
             )
 
@@ -107,7 +109,7 @@ fun LoginScreen(
             InputField(
                 value = passwordState.value,
                 onValueChange = { passwordState.value = it },
-                label = "Password",
+                label = stringResource(R.string.label_password),
                 isPassword = true
             )
 
@@ -119,7 +121,7 @@ fun LoginScreen(
                 contentAlignment = Alignment.CenterEnd
             ) {
                 Text(
-                    text = "Forgot Password?",
+                    text = stringResource(R.string.forgot_password),
                     color = Color(0xFF60A5FA),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
@@ -129,9 +131,9 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Login Button (Navigates to Dashboard)
+            // Login Button
             PrimaryButton(
-                text = "Login",
+                text = stringResource(R.string.btn_login),
                 onClick = {
                     viewModel.login(emailState.value, passwordState.value, onNavigateToDashboard)
                 },
@@ -142,7 +144,7 @@ fun LoginScreen(
 
             // Register Text
             Text(
-                text = "Don't have an account? Sign Up",
+                text = stringResource(R.string.dont_have_account),
                 color = Color(0xFF94A3B8),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,

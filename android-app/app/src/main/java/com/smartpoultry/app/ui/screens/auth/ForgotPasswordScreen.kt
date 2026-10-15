@@ -29,12 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.smartpoultry.app.R
 import com.smartpoultry.app.ui.components.InputField
 import com.smartpoultry.app.ui.components.PrimaryButton
 import com.smartpoultry.app.ui.components.ScreenContainer
@@ -65,7 +67,7 @@ fun ForgotPasswordScreen(
     }
 
     ScreenContainer(
-        title = "Reset Password",
+        title = stringResource(R.string.reset_password_title),
         onBackClick = onNavigateBack
     ) { paddingValues ->
         Box(
@@ -106,14 +108,14 @@ fun ForgotPasswordScreen(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 Text(
-                    text = "Forgot Password?",
+                    text = stringResource(R.string.forgot_password),
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Black,
                     color = Color.White
                 )
 
                 Text(
-                    text = "Enter your registered email address to receive password reset instructions",
+                    text = stringResource(R.string.reset_password_desc),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
                     color = Color(0xFF94A3B8),
@@ -126,14 +128,14 @@ fun ForgotPasswordScreen(
                 InputField(
                     value = emailState.value,
                     onValueChange = { emailState.value = it },
-                    label = "Email Address",
+                    label = stringResource(R.string.label_email_address),
                     keyboardType = KeyboardType.Email
                 )
 
                 Spacer(modifier = Modifier.height(32.dp))
 
                 PrimaryButton(
-                    text = "Send Reset Email",
+                    text = stringResource(R.string.btn_send_reset_email),
                     onClick = {
                         viewModel.sendPasswordResetEmail(emailState.value)
                     },
@@ -143,7 +145,7 @@ fun ForgotPasswordScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 SecondaryButton(
-                    text = "Back to Login",
+                    text = stringResource(R.string.btn_back_to_login),
                     onClick = onNavigateBack
                 )
             }

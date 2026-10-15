@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Details -->
+    <string name="app_name">स्मार्ट पोल्ट्री फार्मिंग</string>
+    <string name="app_version">संस्करण 1.0.0 (उत्पादन)</string>
+    <string name="ok">ठीक है</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="back">पीछे</string>
+    <string name="save">सहेजें</string>
+    <string name="delete">हटाएं</string>
+    <string name="download">डाउनलोड</string>
+    <string name="share">साझा करें</string>
+    <string name="loading">लोड हो रहा है...</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">होम</string>
+    <string name="nav_diagnose">निदान</string>
+    <string name="nav_history">इतिहास</string>
+    <string name="nav_profile">प्रोफ़ाइल</string>
+
+    <!-- Dashboard Screen -->
+    <string name="greeting_good_evening">शुभ संध्या, %1$s 👋</string>
+    <string name="dashboard_subtitle">एआई पोल्ट्री स्वास्थ्य सहायक</string>
+    <string name="flock_health_index">झुंड स्वास्थ्य सूचकांक</string>
+    <string name="flock_health_desc">हालिया स्कैन पर आधारित वास्तविक समय जैव-सुरक्षा स्कोर</string>
+    <string name="start_new_diagnosis">नया निदान शुरू करें</string>
+    <string name="health_status_optimal">उत्कृष्ट</string>
+    <string name="environmental_monitoring">पर्यावरण निगरानी</string>
+    <string name="environmental_monitoring_desc">तापमान, आर्द्रता और झुंड कल्याण रुझान</string>
+    <string name="open_environmental_monitor">पर्यावरण मॉनिटर खोलें</string>
+    <string name="stat_total_scans">कुल स्कैन</string>
+    <string name="stat_healthy_feces">स्वस्थ मल</string>
+    <string name="stat_diseased_feces">रोगग्रस्त मल</string>
+    <string name="stat_avg_confidence">औसत सटीकता</string>
+    <string name="realtime_analytics">रीयल-टाइम एनालिटिक्स</string>
+    <string name="chart_health_distribution">स्वास्थ्य स्थिति वितरण</string>
+    <string name="chart_disease_breakdown">पहचाने गए रोगों का विवरण</string>
+    <string name="chart_weekly_activity">साप्ताहिक स्कैन गतिविधि</string>
+    <string name="chart_confidence_trend">निदान सटीकता रुझान</string>
+    <string name="label_healthy">स्वस्थ</string>
+    <string name="label_diseased">रोगग्रस्त</string>
+
+    <!-- Prediction Screen -->
+    <string name="diagnostics_lab_title">एआई डायग्नोस्टिक्स लैब</string>
+    <string name="diagnostics_lab_subtitle">YOLOv5 मल रोग निदान स्कैन</string>
+    <string name="fecal_sample_preview">मल के नमूने का पूर्वावलोकन</string>
+    <string name="ready_to_scan">स्कैन के लिए तैयार</string>
+    <string name="ready_to_scan_desc">कैमरा सामने रखें या मल का चित्र चुनें</string>
+    <string name="btn_camera">कैमरा</string>
+    <string name="btn_gallery">गैलरी</string>
+    <string name="btn_analyze_sample">नमूने का विश्लेषण करें</string>
+    <string name="camera_permission_required">फ़ोटो खींचने के लिए कैमरे की अनुमति आवश्यक है</string>
+    <string name="result_card_title">एआई निदान परिणाम</string>
+    <string name="label_diagnosis_class">रोग निदान वर्ग</string>
+    <string name="label_confidence">सटीकता</string>
+    <string name="label_inference_speed">अनुमान गति</string>
+    <string name="label_model">मॉडल</string>
+    <string name="label_model_value">YOLOv5 सेगमेंटेशन</string>
+    <string name="label_prediction_status">निदान स्थिति</string>
+    <string name="status_success">सफल</string>
+    <string name="status_failed">विफल</string>
+    <string name="status_no_detection">कोई पहचान नहीं</string>
+    <string name="label_segmentation">एआई सेगमेंटेशन</string>
+    <string name="segmentation_active">मल क्षेत्र ओवरले सक्रिय</string>
+    <string name="segmentation_not_available">उपलब्ध नहीं</string>
+    <string name="treatment_recommendation_title">एआई उपचार सुझाव</string>
+    <string name="rec_no_detection">मुर्गी के मल का स्पष्ट नमूना नहीं मिला। सुनिश्चित करें कि नमूने पर अच्छी रोशनी हो, बीच में हो और साफ़ हो, फिर दोबारा फ़ोटो लें या अपलोड करें।</string>
+    <string name="rec_healthy">वर्तमान जैव-सुरक्षा नियमों का पालन जारी रखें। बिछावन (लिटर) को सूखा रखें और अच्छा वेंटिलेशन बनाए रखें।</string>
+    <string name="rec_diseased">प्रभावित मुर्गियों को तुरंत अलग (क्वारंटाइन) करें। उचित एंटीबायोटिक या इलेक्ट्रोलाइट थेरेपी के लिए पशु चिकित्सक से परामर्श लें। दाने-पानी के बर्तनों को साफ करें।</string>
+    <string name="btn_download">डाउनलोड</string>
+    <string name="btn_share">साझा करें</string>
+    <string name="report_downloaded">रिपोर्ट सफलतापूर्वक डाउनलोड हो गई</string>
+    <string name="report_failed">सहेजने में विफल: %1$s</string>
+    <string name="error_generating_report">रिपोर्ट तैयार करने में त्रुटि</string>
+    <string name="share_report_chooser">निदान रिपोर्ट साझा करें</string>
+    <string name="close_camera">कैमरा बंद करें</string>
+
+    <!-- Diseases -->
+    <string name="disease_healthy">स्वस्थ (Healthy)</string>
+    <string name="disease_coccidiosis">कोक्सीडियोसिस (Coccidiosis)</string>
+    <string name="disease_salmonella">साल्मोनेला (Salmonella)</string>
+    <string name="disease_newcastle">रानीखेत रोग (Newcastle Disease)</string>
+    <string name="disease_no_detection">कोई पहचान नहीं (No Detection)</string>
+    <string name="disease_uncertain">अनिश्चित निदान (Uncertain)</string>
+
+    <!-- History Screen -->
+    <string name="history_title">निदान इतिहास</string>
+    <string name="history_subtitle">पिछले परीक्षण रिपोर्टों का रिकॉर्ड</string>
+    <string name="search_placeholder">निदान खोजें...</string>
+    <string name="clear_search">खोज साफ़ करें</string>
+    <string name="filter_all">सभी</string>
+    <string name="no_reports_logged">कोई रिपोर्ट उपलब्ध नहीं</string>
+    <string name="no_reports_desc">रिकॉर्ड दर्ज करने के लिए होम स्क्रीन से स्कैन करें।</string>
+    <string name="delete_record">रिकॉर्ड हटाएं</string>
+    <string name="sample_thumbnail">मल नमूना थंबनेल</string>
+
+    <!-- Profile Screen -->
+    <string name="profile_title">किसान प्रोफ़ाइल</string>
+    <string name="profile_subtitle">खाता एवं पहचान विवरण</string>
+    <string name="default_farmer_name">किसान</string>
+    <string name="label_farmer_name">किसान का नाम</string>
+    <string name="label_email_address">ईमेल पता</string>
+    <string name="label_joined_platform">शामिल होने की तिथि</string>
+    <string name="achievements_title">उपलब्धियां और बैज</string>
+    <string name="badge_100_scans">100 स्कैन</string>
+    <string name="badge_top_accuracy">शीर्ष सटीकता</string>
+    <string name="badge_active_farmer">सक्रिय किसान</string>
+    <string name="diagnostics_metrics">निदान आंकड़े</string>
+    <string name="metric_total_saved">कुल सहेजे गए स्कैन</string>
+    <string name="metric_healthy_samples">स्वस्थ मल के नमूने</string>
+    <string name="metric_diseased_samples">रोगग्रस्त मल के नमूने</string>
+    <string name="metric_last_scan_date">अंतिम स्कैन तिथि</string>
+    <string name="btn_sign_out">लॉग आउट करें</string>
+    <string name="no_scans_yet">अभी तक कोई स्कैन नहीं हुआ</string>
+    <string name="unknown_date">अज्ञात तिथि</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="app_configurations">ऐप कॉन्फ़िगरेशन</string>
+    <string name="language_setting">भाषा / Language</string>
+    <string name="language_english">English</string>
+    <string name="language_hindi">हिंदी (Hindi)</string>
+    <string name="select_language">भाषा चुनें</string>
+
+    <!-- Auth Screens -->
+    <string name="welcome_back">वापसी पर स्वागत है</string>
+    <string name="login_subtitle">अपने झुंड के स्वास्थ्य की निगरानी के लिए लॉग इन करें</string>
+    <string name="label_password">पासवर्ड</string>
+    <string name="label_confirm_password">पासवर्ड की पुष्टि करें</string>
+    <string name="label_full_name">पूरा नाम</string>
+    <string name="forgot_password">पासवर्ड भूल गए?</string>
+    <string name="btn_login">लॉग इन करें</string>
+    <string name="dont_have_account">खाता नहीं है? साइन अप करें</string>
+    <string name="create_account">खाता बनाएं</string>
+    <string name="register_subtitle">हमारे एआई पोल्ट्री स्वास्थ्य प्लेटफॉर्म से जुड़ें</string>
+    <string name="btn_register">रजिस्टर करें</string>
+    <string name="already_have_account">पहले से खाता है? साइन इन करें</string>
+    <string name="reset_password_title">पासवर्ड रीसेट करें</string>
+    <string name="reset_password_desc">पासवर्ड रीसेट लिंक प्राप्त करने के लिए अपना पंजीकृत ईमेल पता दर्ज करें</string>
+    <string name="btn_send_reset_email">रीसेट ईमेल भेजें</string>
+    <string name="btn_back_to_login">लॉगिन पर वापस जाएं</string>
+
+    <!-- Splash Screen -->
+    <string name="splash_title">स्मार्ट पोल्ट्री फार्मिंग</string>
+    <string name="splash_subtitle">एआई-संचालित पोल्ट्री स्वास्थ्य निगरानी</string>
+</resources>

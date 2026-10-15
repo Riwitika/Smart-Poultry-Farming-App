@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -56,10 +57,12 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.smartpoultry.app.R
 import com.smartpoultry.app.domain.model.PredictionRecord
 import com.smartpoultry.app.ui.components.ClipboardIllustration
 import com.smartpoultry.app.ui.components.FloatingBottomNavigation
 import com.smartpoultry.app.ui.components.ScreenContainer
+import com.smartpoultry.app.util.DiseaseTranslationHelper
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -106,13 +109,13 @@ fun HistoryScreen(
             ) {
                 Column {
                     Text(
-                        text = "Diagnostics History",
+                        text = stringResource(R.string.history_title),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Black,
                         color = Color.White
                     )
                     Text(
-                        text = "Realtime historical reports log",
+                        text = stringResource(R.string.history_subtitle),
                         fontSize = 13.sp,
                         color = Color(0xFF94A3B8),
                         fontWeight = FontWeight.Medium
@@ -133,7 +136,7 @@ fun HistoryScreen(
                     value = uiState.searchQuery,
                     onValueChange = { viewModel.setSearchQuery(it) },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Search diagnostics...", color = Color(0xFF64748B)) },
+                    placeholder = { Text(stringResource(R.string.search_placeholder), color = Color(0xFF64748B)) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
@@ -146,7 +149,7 @@ fun HistoryScreen(
                             IconButton(onClick = { viewModel.setSearchQuery("") }) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
-                                    contentDescription = "Clear Search",
+                                    contentDescription = stringResource(R.string.clear_search),
                                     tint = Color.White
                                 )
                             }
@@ -165,7 +168,13 @@ fun HistoryScreen(
                 )
 
                 // Filter Chips Row
-                val filterCategories = listOf("All", "Healthy", "Coccidiosis", "Salmonella", "Newcastle Disease")
+                val filterCategories = listOf(
+                    "All" to stringResource(R.string.filter_all),
+                    "Healthy" to stringResource(R.string.disease_healthy),
+                    "Coccidiosis" to stringResource(R.string.disease_coccidiosis),
+                    "Salmonella" to stringResource(R.string.disease_salmonella),
+                    "Newcastle Disease" to stringResource(R.string.disease_newcastle)
+                )
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -180,12 +189,12 @@ fun HistoryScreen(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                     }
-                    items(filterCategories) { category ->
-                        val isSelected = uiState.filterDisease == category
+                    items(filterCategories) { (queryKey, displayLabel) ->
+                        val isSelected = uiState.filterDisease == queryKey
                         FilterChip(
                             selected = isSelected,
-                            onClick = { viewModel.setFilterDisease(category) },
-                            label = { Text(category) },
+                            onClick = { viewModel.setFilterDisease(queryKey) },
+                            label = { Text(displayLabel) },
                             shape = RoundedCornerShape(12.dp),
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = Color(0xFF34D399).copy(alpha = 0.15f),
@@ -224,14 +233,14 @@ fun HistoryScreen(
                             ClipboardIllustration(modifier = Modifier.size(96.dp))
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
-                                text = "No Reports Logged",
+                                text = stringResource(R.string.no_reports_logged),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Run sample scans on the dashboard to log records.",
+                                text = stringResource(R.string.no_reports_desc),
                                 fontSize = 13.sp,
                                 color = Color(0xFF94A3B8),
                                 textAlign = TextAlign.Center
@@ -300,7 +309,7 @@ fun HistoryRecordCard(
             // Left: Crop Image preview
             AsyncImage(
                 model = record.imageUrl,
-                contentDescription = "Fecal Sample Thumbnail",
+                contentDescription = stringResource(R.string.sample_thumbnail),
                 modifier = Modifier
                     .size(88.dp)
                     .clip(RoundedCornerShape(16.dp)),
@@ -315,7 +324,7 @@ fun HistoryRecordCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = record.diseaseName,
+                    text = DiseaseTranslationHelper.getLocalizedDiseaseName(record.diseaseName),
                     fontSize = 17.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = accentColor
@@ -331,7 +340,7 @@ fun HistoryRecordCard(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Confidence: ${record.confidence}%",
+                        text = "${stringResource(R.string.label_confidence)}: ${record.confidence}%",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFF94A3B8)
@@ -358,7 +367,7 @@ fun HistoryRecordCard(
             ) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete Record",
+                    contentDescription = stringResource(R.string.delete_record),
                     tint = Color(0xFFEF4444),
                     modifier = Modifier.size(18.dp)
                 )

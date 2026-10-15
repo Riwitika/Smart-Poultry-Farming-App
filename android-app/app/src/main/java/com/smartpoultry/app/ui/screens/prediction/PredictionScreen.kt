@@ -73,6 +73,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -88,10 +89,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onGloballyPositioned
 import coil.compose.AsyncImage
+import com.smartpoultry.app.R
 import com.smartpoultry.app.ui.components.FloatingBottomNavigation
 import com.smartpoultry.app.ui.components.MicroscopeIllustration
 import com.smartpoultry.app.ui.components.PrimaryButton
 import com.smartpoultry.app.ui.components.ScreenContainer
+import com.smartpoultry.app.util.DiseaseTranslationHelper
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -111,6 +114,8 @@ fun PredictionScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val imageCapture = remember { ImageCapture.Builder().build() }
 
+    val cameraPermissionMsg = stringResource(R.string.camera_permission_required)
+
     val pickMediaLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = { uri ->
@@ -128,7 +133,7 @@ fun PredictionScreen(
                 isCameraMode = true
             } else {
                 coroutineScope.launch {
-                    snackbarHostState.showSnackbar("Camera permission is required to capture photo")
+                    snackbarHostState.showSnackbar(cameraPermissionMsg)
                 }
             }
         }
@@ -189,13 +194,13 @@ fun PredictionScreen(
                 ) {
                     Column {
                         Text(
-                            text = "AI Diagnostics Lab",
+                            text = stringResource(R.string.diagnostics_lab_title),
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Black,
                             color = Color.White
                         )
                         Text(
-                            text = "Futuristic YOLOv5 Fecal Diagnostics scan",
+                            text = stringResource(R.string.diagnostics_lab_subtitle),
                             fontSize = 13.sp,
                             color = Color(0xFF94A3B8),
                             fontWeight = FontWeight.Medium
@@ -241,7 +246,7 @@ fun PredictionScreen(
                             ) {
                                 AsyncImage(
                                     model = selectedImageUri,
-                                    contentDescription = "Fecal Sample Preview",
+                                    contentDescription = stringResource(R.string.fecal_sample_preview),
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Fit,
                                     onSuccess = { state ->
@@ -320,14 +325,14 @@ fun PredictionScreen(
                                 MicroscopeIllustration(modifier = Modifier.size(96.dp))
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
-                                    text = "Ready to Scan",
+                                    text = stringResource(R.string.ready_to_scan),
                                     fontSize = 17.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "Position camera or select fecal dropping image",
+                                    text = stringResource(R.string.ready_to_scan_desc),
                                     fontSize = 12.sp,
                                     textAlign = TextAlign.Center,
                                     color = Color(0xFF94A3B8)
@@ -366,7 +371,7 @@ fun PredictionScreen(
                         ) {
                             Icon(imageVector = Icons.Default.Add, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Camera", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                            Text(stringResource(R.string.btn_camera), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                         }
 
                         OutlinedButton(
@@ -388,7 +393,7 @@ fun PredictionScreen(
                         ) {
                             Icon(imageVector = Icons.Default.Search, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Gallery", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                            Text(stringResource(R.string.btn_gallery), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                         }
                     }
 
@@ -418,7 +423,7 @@ fun PredictionScreen(
                             CircularProgressIndicator(color = Color(0xFF0F172A), modifier = Modifier.size(24.dp))
                         } else {
                             Text(
-                                text = "Analyze Sample",
+                                text = stringResource(R.string.btn_analyze_sample),
                                 color = if (selectedImageUri != null) Color(0xFF0F172A) else Color(0xFF64748B),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Black
@@ -515,7 +520,7 @@ fun PremiumResultCard(
                 }
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "AI Diagnostics Result",
+                    text = stringResource(R.string.result_card_title),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Color.White
@@ -525,13 +530,13 @@ fun PremiumResultCard(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "DIAGNOSIS CLASS",
+                text = stringResource(R.string.label_diagnosis_class),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF94A3B8)
             )
             Text(
-                text = prediction.disease,
+                text = DiseaseTranslationHelper.getLocalizedDiseaseName(prediction.disease),
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Black,
                 color = accentColor
@@ -554,7 +559,7 @@ fun PremiumResultCard(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Confidence",
+                        text = stringResource(R.string.label_confidence),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF94A3B8)
@@ -594,30 +599,37 @@ fun PremiumResultCard(
             ResultFieldRow(
                 icon = Icons.Default.Refresh,
                 iconColor = Color(0xFF60A5FA),
-                label = "Inference Speed",
+                label = stringResource(R.string.label_inference_speed),
                 value = "${prediction.processingTimeMs} ms"
             )
             Spacer(modifier = Modifier.height(10.dp))
             ResultFieldRow(
                 icon = Icons.Default.Settings,
                 iconColor = Color(0xFF60A5FA),
-                label = "Model",
-                value = "YOLOv5 Segmentation"
+                label = stringResource(R.string.label_model),
+                value = stringResource(R.string.label_model_value)
             )
             Spacer(modifier = Modifier.height(10.dp))
+            val statusStr = if (isNoDetection) {
+                stringResource(R.string.status_no_detection)
+            } else if (prediction.success) {
+                stringResource(R.string.status_success)
+            } else {
+                stringResource(R.string.status_failed)
+            }
             ResultFieldRow(
                 icon = if (isNoDetection) Icons.Default.Info else Icons.Default.Check,
                 iconColor = accentColor,
-                label = "Prediction Status",
-                value = if (isNoDetection) "No Detection" else if (prediction.success) "Success" else "Failed"
+                label = stringResource(R.string.label_prediction_status),
+                value = statusStr
             )
             if (prediction.segmentation != null) {
                 Spacer(modifier = Modifier.height(10.dp))
                 ResultFieldRow(
                     icon = Icons.Default.Info,
                     iconColor = Color(0xFFFF6400),
-                    label = "AI Segmentation",
-                    value = "Fecal region overlay active"
+                    label = stringResource(R.string.label_segmentation),
+                    value = stringResource(R.string.segmentation_active)
                 )
             }
 
@@ -632,18 +644,17 @@ fun PremiumResultCard(
                     .padding(16.dp)
             ) {
                 Text(
-                    text = "AI TREATMENT RECOMMENDATION",
+                    text = stringResource(R.string.treatment_recommendation_title),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Black,
                     color = Color(0xFF60A5FA)
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 
-                val recommendation = when {
-                    isNoDetection -> "No clear poultry fecal dropping detected. Ensure the sample is well-lit, centered, in-focus, and re-capture or upload a clearer photograph."
-                    isHealthy -> "Maintain current biosecurity protocols. Keep flock litter dry and ensure clean ventilation to sustain current flock status."
-                    else -> "Quarantine affected birds immediately. Consult veterinarian to introduce specific antibiotics or electrolyte therapy. Clean feed trays with sanitizers."
-                }
+                val recommendation = DiseaseTranslationHelper.getLocalizedRecommendation(
+                    rawDisease = prediction.disease,
+                    success = prediction.success
+                )
                 Text(
                     text = recommendation,
                     fontSize = 12.sp,
@@ -668,9 +679,9 @@ fun PremiumResultCard(
                                 context.contentResolver.openOutputStream(targetUri)?.use { outStream ->
                                     bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, outStream)
                                 }
-                                android.widget.Toast.makeText(context, "Report downloaded successfully", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, context.getString(R.string.report_downloaded), android.widget.Toast.LENGTH_SHORT).show()
                             } catch (e: Exception) {
-                                android.widget.Toast.makeText(context, "Failed to save: ${e.message}", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, context.getString(R.string.report_failed, e.message ?: ""), android.widget.Toast.LENGTH_SHORT).show()
                             }
                         }
                     }
@@ -695,7 +706,7 @@ fun PremiumResultCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Download",
+                        text = stringResource(R.string.btn_download),
                         color = Color(0xFF34D399),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
@@ -703,7 +714,7 @@ fun PremiumResultCard(
                 }
 
                 PrimaryButton(
-                    text = "Share",
+                    text = stringResource(R.string.btn_share),
                     onClick = {
                         if (selectedImageUri != null) {
                             coroutineScope.launch {
@@ -711,7 +722,7 @@ fun PremiumResultCard(
                                 if (bitmap != null) {
                                     shareReportImage(context, bitmap)
                                 } else {
-                                    android.widget.Toast.makeText(context, "Error generating report", android.widget.Toast.LENGTH_SHORT).show()
+                                    android.widget.Toast.makeText(context, context.getString(R.string.error_generating_report), android.widget.Toast.LENGTH_SHORT).show()
                                 }
                             }
                         }
@@ -806,7 +817,11 @@ fun CameraPreviewLayout(
                     .size(54.dp)
                     .background(Color.Black.copy(alpha = 0.5f), CircleShape)
             ) {
-                Icon(imageVector = Icons.Default.Close, contentDescription = "Close Camera", tint = Color.White)
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = stringResource(R.string.close_camera),
+                    tint = Color.White
+                )
             }
 
             // Capture
@@ -913,7 +928,7 @@ private fun generateDiagnosticReport(
             isAntiAlias = true
         }
         
-        canvas.drawText("SMART POULTRY FARMING", reportWidth / 2f, headerH * 0.45f, headerPaint)
+        canvas.drawText(context.getString(R.string.app_name).uppercase(java.util.Locale.getDefault()), reportWidth / 2f, headerH * 0.45f, headerPaint)
         canvas.drawText("AI DIAGNOSTIC REPORT", reportWidth / 2f, headerH * 0.8f, subHeaderPaint)
         
         // Center the scaled image horizontally
@@ -1143,10 +1158,10 @@ private fun shareReportImage(context: android.content.Context, bitmap: android.g
                 putExtra(android.content.Intent.EXTRA_STREAM, contentUri)
                 type = "image/png"
             }
-            context.startActivity(android.content.Intent.createChooser(shareIntent, "Share Diagnostic Report"))
+            context.startActivity(android.content.Intent.createChooser(shareIntent, context.getString(R.string.share_report_chooser)))
         }
     } catch (e: Exception) {
         e.printStackTrace()
-        android.widget.Toast.makeText(context, "Failed to share report: ${e.message}", android.widget.Toast.LENGTH_LONG).show()
+        android.widget.Toast.makeText(context, context.getString(R.string.error_generating_report), android.widget.Toast.LENGTH_LONG).show()
     }
 }

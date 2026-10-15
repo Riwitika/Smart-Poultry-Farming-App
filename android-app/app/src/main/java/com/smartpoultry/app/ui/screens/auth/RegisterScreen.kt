@@ -24,12 +24,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.smartpoultry.app.R
 import com.smartpoultry.app.ui.components.InputField
 import com.smartpoultry.app.ui.components.MascotIllustration
 import com.smartpoultry.app.ui.components.PrimaryButton
@@ -78,14 +80,14 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             Text(
-                text = "Create Account",
+                text = stringResource(R.string.create_account),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Black,
                 color = Color.White
             )
 
             Text(
-                text = "Join our AI diagnostics farming platform",
+                text = stringResource(R.string.register_subtitle),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 color = Color(0xFF94A3B8),
@@ -98,7 +100,7 @@ fun RegisterScreen(
             InputField(
                 value = nameState.value,
                 onValueChange = { nameState.value = it },
-                label = "Full Name"
+                label = stringResource(R.string.label_full_name)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -106,7 +108,7 @@ fun RegisterScreen(
             InputField(
                 value = emailState.value,
                 onValueChange = { emailState.value = it },
-                label = "Email Address",
+                label = stringResource(R.string.label_email_address),
                 keyboardType = KeyboardType.Email
             )
 
@@ -115,7 +117,7 @@ fun RegisterScreen(
             InputField(
                 value = passwordState.value,
                 onValueChange = { passwordState.value = it },
-                label = "Password",
+                label = stringResource(R.string.label_password),
                 isPassword = true
             )
 
@@ -124,14 +126,14 @@ fun RegisterScreen(
             InputField(
                 value = confirmPasswordState.value,
                 onValueChange = { confirmPasswordState.value = it },
-                label = "Confirm Password",
+                label = stringResource(R.string.label_confirm_password),
                 isPassword = true
             )
 
             Spacer(modifier = Modifier.height(30.dp))
 
             PrimaryButton(
-                text = "Register",
+                text = stringResource(R.string.btn_register),
                 onClick = {
                     viewModel.register(
                         email = emailState.value,
@@ -147,7 +149,7 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             Text(
-                text = "Already have an account? Sign In",
+                text = stringResource(R.string.already_have_account),
                 color = Color(0xFF94A3B8),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,

@@ -1,4 +1,146 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- App Details -->
     <string name="app_name">Smart Poultry Farming</string>
+    <string name="app_version">Version 1.0.0 (Production)</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="back">Back</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="download">Download</string>
+    <string name="share">Share</string>
+    <string name="loading">Loading...</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_diagnose">Diagnose</string>
+    <string name="nav_history">History</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Dashboard Screen -->
+    <string name="greeting_good_evening">Good Evening, %1$s 👋</string>
+    <string name="dashboard_subtitle">AI Poultry Health Assistant</string>
+    <string name="flock_health_index">Flock Health Index</string>
+    <string name="flock_health_desc">Realtime biosafety score based on last scans</string>
+    <string name="start_new_diagnosis">Start New Diagnosis</string>
+    <string name="health_status_optimal">Optimal</string>
+    <string name="environmental_monitoring">Environmental Monitoring</string>
+    <string name="environmental_monitoring_desc">Temperature, humidity &amp; flock welfare trends</string>
+    <string name="open_environmental_monitor">Open Environmental Monitor</string>
+    <string name="stat_total_scans">Total Scans</string>
+    <string name="stat_healthy_feces">Healthy Feces</string>
+    <string name="stat_diseased_feces">Diseased Feces</string>
+    <string name="stat_avg_confidence">Avg Confidence</string>
+    <string name="realtime_analytics">Realtime Analytics</string>
+    <string name="chart_health_distribution">Health Status Distribution</string>
+    <string name="chart_disease_breakdown">Detected Diseases Breakdown</string>
+    <string name="chart_weekly_activity">Weekly Scan Activity</string>
+    <string name="chart_confidence_trend">Diagnostics Confidence Trend</string>
+    <string name="label_healthy">Healthy</string>
+    <string name="label_diseased">Diseased</string>
+
+    <!-- Prediction Screen -->
+    <string name="diagnostics_lab_title">AI Diagnostics Lab</string>
+    <string name="diagnostics_lab_subtitle">Futuristic YOLOv5 Fecal Diagnostics scan</string>
+    <string name="fecal_sample_preview">Fecal Sample Preview</string>
+    <string name="ready_to_scan">Ready to Scan</string>
+    <string name="ready_to_scan_desc">Position camera or select fecal dropping image</string>
+    <string name="btn_camera">Camera</string>
+    <string name="btn_gallery">Gallery</string>
+    <string name="btn_analyze_sample">Analyze Sample</string>
+    <string name="camera_permission_required">Camera permission is required to capture photo</string>
+    <string name="result_card_title">AI Diagnostics Result</string>
+    <string name="label_diagnosis_class">DIAGNOSIS CLASS</string>
+    <string name="label_confidence">Confidence</string>
+    <string name="label_inference_speed">Inference Speed</string>
+    <string name="label_model">Model</string>
+    <string name="label_model_value">YOLOv5 Segmentation</string>
+    <string name="label_prediction_status">Prediction Status</string>
+    <string name="status_success">Success</string>
+    <string name="status_failed">Failed</string>
+    <string name="status_no_detection">No Detection</string>
+    <string name="label_segmentation">AI Segmentation</string>
+    <string name="segmentation_active">Fecal region overlay active</string>
+    <string name="segmentation_not_available">Not available</string>
+    <string name="treatment_recommendation_title">AI TREATMENT RECOMMENDATION</string>
+    <string name="rec_no_detection">No clear poultry fecal dropping detected. Ensure the sample is well-lit, centered, in-focus, and re-capture or upload a clearer photograph.</string>
+    <string name="rec_healthy">Maintain current biosecurity protocols. Keep flock litter dry and ensure clean ventilation to sustain current flock status.</string>
+    <string name="rec_diseased">Quarantine affected birds immediately. Consult veterinarian to introduce specific antibiotics or electrolyte therapy. Clean feed trays with sanitizers.</string>
+    <string name="btn_download">Download</string>
+    <string name="btn_share">Share</string>
+    <string name="report_downloaded">Report downloaded successfully</string>
+    <string name="report_failed">Failed to save: %1$s</string>
+    <string name="error_generating_report">Error generating report</string>
+    <string name="share_report_chooser">Share Diagnostic Report</string>
+    <string name="close_camera">Close Camera</string>
+
+    <!-- Diseases -->
+    <string name="disease_healthy">Healthy</string>
+    <string name="disease_coccidiosis">Coccidiosis</string>
+    <string name="disease_salmonella">Salmonella</string>
+    <string name="disease_newcastle">Newcastle Disease</string>
+    <string name="disease_no_detection">No Detection</string>
+    <string name="disease_uncertain">Uncertain Diagnosis</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Diagnostics History</string>
+    <string name="history_subtitle">Realtime historical reports log</string>
+    <string name="search_placeholder">Search diagnostics...</string>
+    <string name="clear_search">Clear Search</string>
+    <string name="filter_all">All</string>
+    <string name="no_reports_logged">No Reports Logged</string>
+    <string name="no_reports_desc">Run sample scans on the dashboard to log records.</string>
+    <string name="delete_record">Delete Record</string>
+    <string name="sample_thumbnail">Fecal Sample Thumbnail</string>
+
+    <!-- Profile Screen -->
+    <string name="profile_title">Farmer Profile</string>
+    <string name="profile_subtitle">Diagnostics account credentials</string>
+    <string name="default_farmer_name">Farmer</string>
+    <string name="label_farmer_name">Farmer Name</string>
+    <string name="label_email_address">Email Address</string>
+    <string name="label_joined_platform">Joined Platform</string>
+    <string name="achievements_title">Achievements &amp; Badges</string>
+    <string name="badge_100_scans">100 Scans</string>
+    <string name="badge_top_accuracy">Top Accuracy</string>
+    <string name="badge_active_farmer">Active Farmer</string>
+    <string name="diagnostics_metrics">Diagnostics Metrics</string>
+    <string name="metric_total_saved">Total Scans Saved</string>
+    <string name="metric_healthy_samples">Healthy Fecal Samples</string>
+    <string name="metric_diseased_samples">Diseased Fecal Samples</string>
+    <string name="metric_last_scan_date">Last Scan Date</string>
+    <string name="btn_sign_out">Sign Out</string>
+    <string name="no_scans_yet">No scans completed yet</string>
+    <string name="unknown_date">Unknown Date</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="app_configurations">App Configurations</string>
+    <string name="language_setting">Language / भाषा</string>
+    <string name="language_english">English</string>
+    <string name="language_hindi">हिंदी (Hindi)</string>
+    <string name="select_language">Select Language</string>
+
+    <!-- Auth Screens -->
+    <string name="welcome_back">Welcome Back</string>
+    <string name="login_subtitle">Sign in to monitor your flock\'s health</string>
+    <string name="label_password">Password</string>
+    <string name="label_confirm_password">Confirm Password</string>
+    <string name="label_full_name">Full Name</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="btn_login">Login</string>
+    <string name="dont_have_account">Don\'t have an account? Sign Up</string>
+    <string name="create_account">Create Account</string>
+    <string name="register_subtitle">Join our AI diagnostics farming platform</string>
+    <string name="btn_register">Register</string>
+    <string name="already_have_account">Already have an account? Sign In</string>
+    <string name="reset_password_title">Reset Password</string>
+    <string name="reset_password_desc">Enter your registered email address to receive password reset instructions</string>
+    <string name="btn_send_reset_email">Send Reset Email</string>
+    <string name="btn_back_to_login">Back to Login</string>
+
+    <!-- Splash Screen -->
+    <string name="splash_title">Smart Poultry Farming</string>
+    <string name="splash_subtitle">AI-powered Poultry Health Monitoring</string>
 </resources>

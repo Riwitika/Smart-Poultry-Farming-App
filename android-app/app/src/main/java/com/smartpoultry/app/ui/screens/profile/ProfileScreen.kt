@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.google.firebase.auth.FirebaseAuth
+import com.smartpoultry.app.R
 import com.smartpoultry.app.ui.components.FarmerIllustration
 import com.smartpoultry.app.ui.components.FloatingBottomNavigation
 import com.smartpoultry.app.ui.components.ScreenContainer
@@ -80,11 +82,14 @@ fun ProfileScreen(
             }
         } else {
             val profile = uiState.userProfile
+            val defaultFarmer = stringResource(R.string.default_farmer_name)
+            val unknownDate = stringResource(R.string.unknown_date)
+            val noScansYet = stringResource(R.string.no_scans_yet)
             
             // Resolve display name and email fallback
             val resolvedName = profile?.fullName?.ifBlank { null }
                 ?: firebaseUser?.displayName?.ifBlank { null }
-                ?: "Farmer"
+                ?: defaultFarmer
             val resolvedEmail = profile?.email?.ifBlank { null }
                 ?: firebaseUser?.email?.ifBlank { null }
                 ?: "farmer@poultry.com"
@@ -102,14 +107,14 @@ fun ProfileScreen(
                 val sdf = SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault())
                 sdf.format(Date(firebaseUser.metadata?.creationTimestamp ?: System.currentTimeMillis()))
             } else {
-                "Unknown Date"
+                unknownDate
             }
 
             val lastScanText = if (uiState.predictions.isNotEmpty()) {
                 val sdf = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
                 sdf.format(Date(uiState.predictions.first().createdAt))
             } else {
-                "No scans completed yet"
+                noScansYet
             }
 
             // Calculate stats dynamically from predictions list
@@ -148,13 +153,13 @@ fun ProfileScreen(
                     ) {
                         Column {
                             Text(
-                                text = "Farmer Profile",
+                                text = stringResource(R.string.profile_title),
                                 fontSize = 24.sp,
                                 fontWeight = FontWeight.Black,
                                 color = Color.White
                             )
                             Text(
-                                text = "Diagnostics account credentials",
+                                text = stringResource(R.string.profile_subtitle),
                                 fontSize = 13.sp,
                                 color = Color(0xFF94A3B8),
                                 fontWeight = FontWeight.Medium
@@ -193,7 +198,7 @@ fun ProfileScreen(
                         )
                     }
 
-                    // Profile info card (Glassmorphic border details)
+                    // Profile info card
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(24.dp),
@@ -206,25 +211,25 @@ fun ProfileScreen(
                         ) {
                             ProfileInfoRow(
                                 icon = Icons.Default.Person,
-                                label = "Farmer Name",
+                                label = stringResource(R.string.label_farmer_name),
                                 value = resolvedName
                             )
                             ProfileInfoRow(
                                 icon = Icons.Default.Email,
-                                label = "Email Address",
+                                label = stringResource(R.string.label_email_address),
                                 value = resolvedEmail
                             )
                             ProfileInfoRow(
                                 icon = Icons.Default.CheckCircle,
-                                label = "Joined Platform",
+                                label = stringResource(R.string.label_joined_platform),
                                 value = joinedDateText
                             )
                         }
                     }
 
-                    // Achievement Badges Row (Futuristic achievement representation)
+                    // Achievement Badges Row
                     Text(
-                        text = "Achievements & Badges",
+                        text = stringResource(R.string.achievements_title),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White,
@@ -237,17 +242,17 @@ fun ProfileScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         BadgeItem(
-                            label = "100 Scans",
+                            label = stringResource(R.string.badge_100_scans),
                             iconColor = Color(0xFF34D399),
                             modifier = Modifier.weight(1f)
                         )
                         BadgeItem(
-                            label = "Top Accuracy",
+                            label = stringResource(R.string.badge_top_accuracy),
                             iconColor = Color(0xFF60A5FA),
                             modifier = Modifier.weight(1f)
                         )
                         BadgeItem(
-                            label = "Active Farmer",
+                            label = stringResource(R.string.badge_active_farmer),
                             iconColor = Color(0xFFFBBF24),
                             modifier = Modifier.weight(1f)
                         )
@@ -255,7 +260,7 @@ fun ProfileScreen(
 
                     // Diagnostic statistics card
                     Text(
-                        text = "Diagnostics Metrics",
+                        text = stringResource(R.string.diagnostics_metrics),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White,
@@ -276,25 +281,25 @@ fun ProfileScreen(
                             ProfileStatRow(
                                 icon = Icons.Default.List,
                                 iconColor = Color(0xFF60A5FA),
-                                label = "Total Scans Saved",
+                                label = stringResource(R.string.metric_total_saved),
                                 value = totalScans.toString()
                             )
                             ProfileStatRow(
                                 icon = Icons.Default.CheckCircle,
                                 iconColor = Color(0xFF22C55E),
-                                label = "Healthy Fecal Samples",
+                                label = stringResource(R.string.metric_healthy_samples),
                                 value = healthyScans.toString()
                             )
                             ProfileStatRow(
                                 icon = Icons.Default.Warning,
                                 iconColor = Color(0xFFEF4444),
-                                label = "Diseased Fecal Samples",
+                                label = stringResource(R.string.metric_diseased_samples),
                                 value = diseaseScans.toString()
                             )
                             ProfileStatRow(
                                 icon = Icons.Default.Person,
                                 iconColor = Color(0xFFFBBF24),
-                                label = "Last Scan Date",
+                                label = stringResource(R.string.metric_last_scan_date),
                                 value = lastScanText
                             )
                         }
@@ -320,12 +325,12 @@ fun ProfileScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                            contentDescription = "Logout",
+                            contentDescription = stringResource(R.string.btn_sign_out),
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Sign Out",
+                            text = stringResource(R.string.btn_sign_out),
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 15.sp
                         )

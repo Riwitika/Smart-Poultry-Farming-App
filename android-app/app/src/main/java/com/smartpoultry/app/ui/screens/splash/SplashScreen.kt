@@ -18,11 +18,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.smartpoultry.app.R
 import com.smartpoultry.app.ui.components.MascotIllustration
 import com.smartpoultry.app.ui.screens.auth.AuthViewModel
 import kotlinx.coroutines.delay
@@ -40,7 +42,7 @@ fun SplashScreen(
             targetValue = 1f,
             animationSpec = tween(durationMillis = 1000)
         )
-        delay(1000) // Delay to reach 2 seconds total
+        delay(1000)
         
         if (viewModel.currentUser.value != null) {
             onNavigateToDashboard()
@@ -66,7 +68,7 @@ fun SplashScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "Smart Poultry Farming",
+                text = stringResource(R.string.splash_title),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Black,
                 color = Color.White,
@@ -76,7 +78,7 @@ fun SplashScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "AI-powered Poultry Health Monitoring",
+                text = stringResource(R.string.splash_subtitle),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 color = Color(0xFF94A3B8),
