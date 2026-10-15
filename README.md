@@ -13,7 +13,7 @@
 ## Technology Stack
 
 ### AI / Computer Vision
-[![YOLOv5](https://img.shields.io/badge/Model-YOLOv5--Seg-blue)](https://github.com/ultralytics/yolov5)
+[![YOLOv5](https://img.shields.io/badge/Model-YOLOv5n--Seg-blue)](https://github.com/ultralytics/yolov5)
 [![PyTorch](https://img.shields.io/badge/Framework-PyTorch-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![ONNX](https://img.shields.io/badge/Format-ONNX-005CAC?logo=onnx&logoColor=white)](https://onnx.ai/)
 [![ONNX Runtime](https://img.shields.io/badge/Inference-ONNX%20Runtime-005CAC?logo=onnx&logoColor=white)](https://onnxruntime.ai/)
@@ -125,6 +125,9 @@ The mobile application is built in Kotlin using Jetpack Compose, Material 3, and
 * **Authentication**: Firebase Authentication controls login, user registration, and session persistence.
 * **Diagnostics Screen**: Selects local image files, initiates analysis requests, and renders the segmentation overlay.
 * **Prediction History**: Retrieves historical scan records directly from Firestore.
+* **Bilingual Localization (English & Hindi)**: Full support for both English (`en`) and Hindi (`hi`) across all screens and user dialogs. Runtime language switching is managed via `LocaleHelper.kt` and persisted in `SharedPreferences`. Dynamic diagnostic predictions and clinical treatment suggestions are localized on the fly via `DiseaseTranslationHelper.kt`.
+* **Dashboard Settings Navigation**: Dedicated Settings entry accessible directly from the top app bar gear icon with localized content descriptions, allowing users to toggle language, manage profiles, and adjust app preferences seamlessly.
+* **Environmental Sensors Feature Flag**: Sensor monitoring cards and bottom navigation tabs are decoupled and conditionally hidden using `FeatureFlags.ENABLE_ENVIRONMENTAL_MONITORING = false` in `FeatureFlags.kt`. The underlying sensor repository, API services, and screens are fully retained in code for future IoT hardware telemetry.
 * **Visual Overlay Configuration**: To display the segmentation mask, the image is loaded with `ContentScale.Fit` to avoid aspect ratio distortion. The returned polygon vertices are scaled dynamically:
   $$\text{scale} = \min\left(\frac{\text{containerWidth}}{\text{originalWidth}}, \frac{\text{containerHeight}}{\text{originalHeight}}\right)$$
   $$\text{offsetX} = \frac{\text{containerWidth} - (\text{originalWidth} \times \text{scale})}{2}$$
@@ -203,6 +206,9 @@ The API endpoint at `https://smart-poultry-farming-app.onrender.com/predict` han
 
 ## Performance Evaluation
 
+> [!NOTE]
+> The performance metrics and accuracy figures below reflect the baseline reference evaluation (YOLOv5s-Seg). Full performance benchmarking, confusion matrices, and latency profiles for the newly integrated YOLOv5n-Seg model will be conducted upon request in the upcoming research evaluation phase.
+
 Model performance metrics evaluated on an `Intel(R) Core(TM) i5-5350U CPU @ 1.80GHz` with 8 GB RAM (10 warm-up, 100 runs):
 
 ### Model Forward Inference Latency
@@ -258,12 +264,87 @@ The system's diagnostic classification performance was verified over the 30-imag
 
 ---
 
-## Model Conversion
+## Model Specifications & Provenance
 
-* **Source weights**: `backend/models/best.pt` (PyTorch, 14.42 MB, 7,406,513 parameters)
-* **Deployment weights**: `backend/models/best.onnx` (ONNX, 28.68 MB, 7,406,513 parameters)
-* **ONNX Opset**: Version `17`
-* **Export Duration**: *Not measured*
+The system uses an Ultralytics **YOLOv5n-Seg** (Nano instance segmentation) model optimized for lightweight, low-latency deployment.
+
+### Active Checkpoint (`YOLOv5n-Seg`)
+* **PyTorch Weights (`backend/models/best.pt`)**:
+  * Architecture: YOLOv5n-seg (Segment head, P3–P5 feature pyramid)
+  * Parameters: 1,884,545
+  * File Size: 4,047,381 bytes (~3.86 MB)
+  * SHA-256 Checksum: `7d686ef0aa2f75aee5dfdb3d11b333469ee95ec2543956417d9183d23fe6b92a`
+  * Model Classes: `[0: 'Coccidiosis', 1: 'Healthy', 2: 'New Castle Disease', 3: 'Salmonella']`
+
+* **ONNX Deployment Model (`backend/models/best.onnx`)**:
+  * Format: ONNX Runtime (Opset 17)
+  * Parameters: 1,884,545
+  * File Size: 7,986,018 bytes (~7.62 MB)
+  * SHA-256 Checksum: `0621919864273295eecb20b29ff3d8e64c39f15cfa9b5ef078970e4aa0113f04`
+  * Input Shape: `images` -> `[1, 3, 640, 640]` (Float32)
+  * Output Shape 0: `output0` -> `[1, 25200, 41]` (4 bounding box coordinates + 1 objectness score + 4 class probabilities + 32 mask coefficients)
+  * Output Shape 1: `output1` -> `[1, 32, 160, 160]` (32 prototype mask channels at 160x160 resolution)
+
+### Model Archival
+* The previous baseline YOLOv5s-seg model weights (PyTorch ~15.1 MB, ONNX ~30.1 MB) are safely archived locally under `backend/models/backup_yolov5s/` and preserved outside version control.
+
+---
+
+## Test Dataset Specification
+
+The evaluation dataset consists of 684 high-resolution poultry fecal images organized into disease directories:
+
+| Condition Class | Image Count | Resolution Range | Primary Visual Feature |
+| :--- | :---: | :---: | :---: |
+| **Coccidiosis** | 178 | 1500x1500 to 4160x3120 | Reddish / hemorrhagic mucoid droppings |
+| **Healthy** | 172 | 1500x1500 to 4160x3120 | Firm, brown/grey dropping with white urate cap |
+| **New Castle Disease** | 172 | 1500x1500 to 4160x3120 | Watery greenish droppings |
+| **Salmonella** | 162 | 1500x1500 to 4160x3120 | Yellow/white chalky watery droppings |
+| **Total** | **684** | — | **4 Disease Classes** |
+
+> [!NOTE]
+> **Classification vs. Segmentation Ground Truth**: The dataset archive provides folder-level classification labels (`Healthy`, `Coccidiosis`, `Salmonella`, `New Castle Disease`). Bounding box annotations and polygon segmentation masks (e.g., YOLO TXT or COCO JSON format) are not included in the raw image archive. Consequently, image classification metrics (accuracy, precision, recall, confusion matrix) can be evaluated directly against folder labels, whereas spatial segmentation evaluation (IoU, mAP@50, mAP@50-95) requires polygon ground-truth annotations.
+
+---
+
+## Wireless Android Demo Setup
+
+The Android application can be built, installed, and tested wirelessly on physical Android devices (Android 11+) over local Wi-Fi without USB cabling using Android Debug Bridge (ADB):
+
+### 1. Enable Wireless Debugging
+1. Connect both your Android phone and development machine to the same Wi-Fi network.
+2. On your Android device, navigate to **Settings > Developer Options > Wireless Debugging** and toggle it **ON**.
+3. Tap **"Pair device with pairing code"**. Note the displayed IP address, pairing port, and 6-digit Wi-Fi pairing code.
+
+### 2. Pair and Connect via ADB
+From the terminal on your development machine:
+```bash
+# Pair device (replace with IP, pairing port, and code displayed on phone)
+adb pair <device_ip>:<pairing_port>
+# Enter 6-digit pairing code when prompted: Enter pairing code: xxxxxx
+
+# Connect to the device (use the connect port shown on the main Wireless Debugging screen)
+adb connect <device_ip>:<connect_port>
+
+# Verify connection status
+adb devices
+# Output should show: <device_ip>:<connect_port>    device
+```
+
+### 3. Build, Install, and Launch
+```bash
+# Navigate to project root
+cd "/path/to/Smart Poultry Farming"
+
+# Build debug APK
+./gradlew assembleDebug
+
+# Stream install to the wireless device
+adb -s <device_ip>:<connect_port> install -r android-app/app/build/outputs/apk/debug/app-debug.apk
+
+# Launch the application
+adb -s <device_ip>:<connect_port> shell am start -n com.smartpoultry.app/.MainActivity
+```
 
 ---
 
@@ -271,7 +352,8 @@ The system's diagnostic classification performance was verified over the 30-imag
 
 * **Backend Platform**: Deployed on Render Cloud.
 * **Production Endpoint**: `https://smart-poultry-farming-app.onrender.com/`
-* **Client Networking**: Retrofit 2 mapped with extended connection timeouts to handle serverless cold-start delays.
+* **Health Check**: `GET https://smart-poultry-farming-app.onrender.com/health` returns `{"status":"healthy"}`.
+* **Client Networking**: Retrofit 2 mapped with extended connection timeouts (60s connect, 90s read) to accommodate serverless cold-start delays.
 
 ---
 
@@ -289,8 +371,23 @@ Smart Poultry Farming/
 │   │       │   │   ├── model/PredictionResponse.kt
 │   │       │   │   └── repository/PredictionRepositoryImpl.kt
 │   │       │   ├── domain/model/Prediction.kt
-│   │       │   └── ui/screens/prediction/PredictionScreen.kt
+│   │       │   ├── navigation/NavGraph.kt
+│   │       │   ├── ui/
+│   │       │   │   ├── components/FloatingBottomNavigation.kt
+│   │       │   │   └── screens/
+│   │       │   │       ├── dashboard/DashboardScreen.kt
+│   │       │   │       ├── prediction/PredictionScreen.kt
+│   │       │   │       ├── history/HistoryScreen.kt
+│   │       │   │       ├── settings/SettingsScreen.kt
+│   │       │   │       ├── profile/ProfileScreen.kt
+│   │       │   │       └── auth/
+│   │       │   └── util/
+│   │       │       ├── DiseaseTranslationHelper.kt
+│   │       │       ├── FeatureFlags.kt
+│   │       │       └── LocaleHelper.kt
 │   │       └── res/
+│   │           ├── values/strings.xml          # English localized strings
+│   │           ├── values-hi/strings.xml       # Hindi localized strings
 │   │           ├── mipmap-anydpi-v26/ic_launcher.xml
 │   │           └── xml/file_paths.xml
 │   └── gradle.properties
@@ -300,11 +397,14 @@ Smart Poultry Farming/
 │   │   ├── predictor.py
 │   │   └── schemas.py
 │   ├── models/
-│   │   ├── best.onnx
-│   │   └── best.pt
+│   │   ├── best.onnx                           # YOLOv5n-seg ONNX model (7.98 MB)
+│   │   ├── best.pt                             # YOLOv5n-seg PyTorch checkpoint (4.05 MB)
+│   │   └── backup_yolov5s/                     # Preserved YOLOv5s baseline (gitignored)
+│   ├── tests/
+│   │   └── test_predictor.py
 │   ├── requirements.txt
 │   └── runtime.txt
-├── dataset/
+├── dataset/                                    # 684 poultry test images (gitignored)
 ├── training/
 │   ├── results.csv
 │   └── results.png
