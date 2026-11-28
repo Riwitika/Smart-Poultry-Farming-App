@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🐔 Smart Poultry Farming App
+# Smart Poultry Farming App
 
 **Edge-to-Cloud Deep Learning Diagnostics for Avian Flock Health**
 
@@ -18,7 +18,7 @@ An end-to-end computer vision and cloud diagnostic ecosystem combining YOLOv5-Se
 
 <br />
 
-## 🌟 Overview
+## Overview
 
 Avian gastrointestinal diseases such as Coccidiosis, Salmonella, and Newcastle Disease spread exponentially through flocks if undetected in early stages. **Smart Poultry Farming** automates diagnostic pathology directly in the shed:
 
@@ -29,18 +29,18 @@ Avian gastrointestinal diseases such as Coccidiosis, Salmonella, and Newcastle D
 
 ---
 
-## 🏗️ Architecture & Dataflow
+## Architecture & Dataflow
 
 ```mermaid
 flowchart TD
-    subgraph Mobile["📱 Android Client (Material 3)"]
+    subgraph Mobile["Android Client (Material 3)"]
         A[Camera / Gallery Input] --> B[Image Preprocessing & Scaling]
         B --> C[Retrofit HTTP Client]
         M[Overlay Canvas Engine] --> N[Diagnosis & Treatment Card]
     end
 
-    subgraph Cloud["⚡ FastAPI Inference Service"]
-        C -->|POST /predict (Multipart)| D[FastAPI Endpoint]
+    subgraph Cloud["FastAPI Inference Service"]
+        C -->|POST /predict Multipart| D[FastAPI Endpoint]
         D --> E[Letterbox Resize 640x640]
         E --> F[ONNX Runtime Session]
         F --> G[YOLOv5-Seg Weights]
@@ -48,7 +48,7 @@ flowchart TD
         H -->|JSON: Box, Polygon, Class, Conf| M
     end
 
-    subgraph Persistence["🔥 Firebase Cloud Services"]
+    subgraph Persistence["Firebase Cloud Services"]
         C -.->|Audit Record| I[Cloud Firestore]
         B -.->|Sample Storage| J[Firebase Cloud Storage]
         K[User Auth] --> A
@@ -61,7 +61,7 @@ flowchart TD
 
 ---
 
-## 🎯 Target Pathologies
+## Target Pathologies
 
 | Condition | Primary Symptoms | Model Target Class | Diagnostic Action |
 |:---|:---|:---:|:---|
@@ -72,7 +72,7 @@ flowchart TD
 
 ---
 
-## 🔬 Technical Specifications
+## Technical Specifications
 
 - **Model Topology:** YOLOv5n-seg / YOLOv5s-seg exported to ONNX with dynamic batch axes.
 - **Input Resolution:** `3 x 640 x 640` normalized float32 `[0.0, 1.0]`.
@@ -84,7 +84,7 @@ flowchart TD
 
 ---
 
-## 💻 Tech Stack
+## Tech Stack
 
 - **Android Client:** Kotlin, Jetpack Compose, Material 3, Coroutines, StateFlow, Retrofit2, OkHttp3, Coil.
 - **Backend Microservice:** Python 3.11, FastAPI, Uvicorn, ONNX Runtime, NumPy, OpenCV.
@@ -92,7 +92,7 @@ flowchart TD
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Backend Inference Service
 
